@@ -175,14 +175,12 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Y8 Minimal SDK v2 -->
   <script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
 </head>
 <body>
   <div id="game-container">
     <canvas id="webgl-canvas"></canvas>
     <div id="floating-labels"></div>
-    <!-- Opening 360° Sky City Flyover Showcase -->
     <div id="intro-showcase-overlay">
       <div class="intro-top-pill" id="intro-top-pill">🎬 กำลังบินชมรอบมหานครลอยฟ้า 360° (3D Sky City Showcase)</div>
       <div class="intro-hero-box" id="intro-hero-box">
@@ -226,13 +224,12 @@
         <div class="stage-grid" id="stage-grid-list"></div>
       </div>
     </div>
-    <!-- Leaderboard Modal -->
     <div id="leaderboard-modal">
       <div class="world-map-box" style="width: min(680px, 96vw);">
         <div class="world-map-header">
           <div>
             <div class="world-map-title" id="lb-title">🏆 ตารางจัดอันดับผู้พิชิตเวหา (Sky Knights Leaderboard)</div>
-            <div style="font-size: 12px; color: var(--text-muted);" id="lb-sub">จัดอันดับจากด่านสูงสุด เลเวล ระดับดาบ และจำนวนโกเลมที่ปราบ (บันทึกสถิติลงเครื่อง & พร้อมเชื่อมเซิร์ฟเวอร์)</div>
+            <div style="font-size: 12px; color: var(--text-muted);" id="lb-sub">จัดอันดับจากด่านสูงสุด เลเวล ระดับดาบ และจำนวนโกเลมที่ปราบ</div>
           </div>
           <button class="btn-action secondary" id="btn-close-lb" type="button">✕ ปิดหน้าต่าง</button>
         </div>
@@ -257,7 +254,6 @@
         </div>
       </div>
     </div>
-    <!-- Heroic Death & Funny Sky-Fall Respawn Overlay with Free Revive Button -->
     <div id="death-overlay">
       <div class="death-card">
         <div id="death-icon-normal" style="font-size: 42px;">💀</div>
@@ -303,7 +299,6 @@
       <div class="cinema-bar" id="cutscene-top-text"></div>
       <div class="cinema-bar" id="cutscene-bottom-text"></div>
     </div>
-    <!-- Main HUD -->
     <div class="hud-layer">
       <div class="hud-top">
         <div class="hero-left-wrap">
@@ -431,7 +426,6 @@
   <script>
     (function () {
       'use strict';
-      console.log("Aetheris game script initialization started...");
       const _0x5f2a = ['Aetheris: Voxel Sky City RPG', 'aetheris_voxel_sky_rpg_save_v2', 'aetheris_lang', 'aetheris_lb_v1'];
       window.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -441,18 +435,10 @@
       window.addEventListener("y8sdk.ready", function () {
         try {
           y8Sdk = y8.sdk();
-          const appConfig = {
-            appId: '6b1214a62897995b89f7bbaf',
-            autoLogin: true
-          };
-          const adConfig = {
-            gameId: '297569',
-            preloadAdBreaks: 'on',
-            sound: 'on',
-            onReady: () => { console.log("Y8 SDK Ads Ready"); }
-          };
+          const appConfig = { appId: '6b1214a62897995b89f7bbaf', autoLogin: true };
+          const adConfig = { gameId: '297569', preloadAdBreaks: 'on', sound: 'on', onReady: () => {} };
           y8Sdk.init(appConfig, adConfig);
-          y8Sdk.onAuth((user, error) => {
+          y8Sdk.onAuth((user) => {
             if (user && (user.nickname || user.first_name)) {
               playerState.playerName = String(user.nickname || user.first_name).slice(0, 18);
               const inp = document.getElementById('lb-player-name');
@@ -460,15 +446,13 @@
             }
           });
           isY8Ready = true;
-        } catch (err) {
-          console.warn("Y8 SDK initialization warning:", err);
-        }
+        } catch (err) { console.warn("Y8 SDK warning:", err); }
       }, { once: true });
       if (window.y8 && window.y8.emitReadyEvent) {
         try { window.y8.emitReadyEvent(); } catch (e) {}
       }
 
-      // --- iPhone / iPad Loud Audio Engine (Media-Channel Bridge + Compressor Boost + Instant Mute) ---
+      // --- iPhone / iPad Loud Audio Engine ---
       const AudioEngine = (function () {
         let ctx = null, masterGain = null, compressor = null;
         let soundEnabled = true, isPageHidden = false, bgmStarted = false, bgmStep = 0;
@@ -479,21 +463,14 @@
         const bassPattern = [130.81, 130.81, 174.61, 174.61, 196.00, 196.00, 146.83, 130.81];
 
         function forceIosPlaybackChannel() {
-          try {
-            if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
-              navigator.audioSession.type = 'playback';
-            }
-          } catch (e) {}
+          try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
           if (!iosMediaElement) {
             try {
               iosMediaElement = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
-              iosMediaElement.volume = 0.01;
-              iosMediaElement.playsInline = true;
+              iosMediaElement.volume = 0.01; iosMediaElement.playsInline = true;
             } catch (e) {}
           }
-          if (iosMediaElement && soundEnabled && !isPageHidden) {
-            iosMediaElement.play().catch(() => {});
-          }
+          if (iosMediaElement && soundEnabled && !isPageHidden) iosMediaElement.play().catch(() => {});
         }
 
         function initContext() {
@@ -507,13 +484,10 @@
               compressor.ratio.setValueAtTime(6, ctx.currentTime);
               masterGain = ctx.createGain();
               masterGain.gain.setValueAtTime(soundEnabled && !isPageHidden ? 1.8 : 0.0, ctx.currentTime);
-              compressor.connect(masterGain);
-              masterGain.connect(ctx.destination);
+              compressor.connect(masterGain); masterGain.connect(ctx.destination);
             }
           }
-          if (ctx && soundEnabled && !isPageHidden && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
-            ctx.resume().catch(() => {});
-          }
+          if (ctx && soundEnabled && !isPageHidden && (ctx.state === 'suspended' || ctx.state === 'interrupted')) ctx.resume().catch(() => {});
         }
 
         function syncAudioState() {
@@ -523,14 +497,9 @@
             masterGain.gain.cancelScheduledValues(ctx.currentTime);
             masterGain.gain.setValueAtTime(shouldPlay ? 1.8 : 0.0, ctx.currentTime);
             if (!shouldPlay) {
-              while (activeOscs.length > 0) {
-                const o = activeOscs.pop();
-                try { o.stop(); o.disconnect(); } catch (e) {}
-              }
+              while (activeOscs.length > 0) { const o = activeOscs.pop(); try { o.stop(); o.disconnect(); } catch (e) {} }
               if (ctx.state === 'running') ctx.suspend().catch(() => {});
-            } else if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
-              ctx.resume().catch(() => {});
-            }
+            } else if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
           } catch (e) {}
         }
 
@@ -541,8 +510,7 @@
           try {
             if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
             const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
             osc.type = type || 'sine';
             osc.frequency.setValueAtTime(freq, now);
             if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
@@ -550,15 +518,10 @@
             gain.gain.setValueAtTime(0.0001, now);
             gain.gain.linearRampToValueAtTime(boosted, now + 0.012);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-            osc.connect(gain);
-            gain.connect(compressor);
+            osc.connect(gain); gain.connect(compressor);
             activeOscs.push(osc);
-            osc.onended = () => {
-              const i = activeOscs.indexOf(osc);
-              if (i !== -1) activeOscs.splice(i, 1);
-            };
-            osc.start(now);
-            osc.stop(now + duration + 0.02);
+            osc.onended = () => { const i = activeOscs.indexOf(osc); if (i !== -1) activeOscs.splice(i, 1); };
+            osc.start(now); osc.stop(now + duration + 0.02);
           } catch (e) {}
         }
 
@@ -569,19 +532,12 @@
             if (!soundEnabled || isPageHidden || !ctx || ctx.state !== 'running') return;
             const freq = scaleNotes[melodyPattern[bgmStep % melodyPattern.length]];
             playTone(freq, 'triangle', 0.36, 0.038);
-            if (bgmStep % 2 === 0) {
-              playTone(bassPattern[(bgmStep / 2) % bassPattern.length], 'sine', 0.65, 0.048);
-            }
+            if (bgmStep % 2 === 0) playTone(bassPattern[(bgmStep / 2) % bassPattern.length], 'sine', 0.65, 0.048);
             bgmStep++;
           }, 420);
         }
 
-        const globalUnlock = () => {
-          if (soundEnabled && !isPageHidden) {
-            initContext();
-            startBgmLoop();
-          }
-        };
+        const globalUnlock = () => { if (soundEnabled && !isPageHidden) { initContext(); startBgmLoop(); } };
         window.addEventListener('touchstart', globalUnlock, { passive: true });
         window.addEventListener('touchend', globalUnlock, { passive: true });
         window.addEventListener('click', globalUnlock, { passive: true });
@@ -589,22 +545,15 @@
         window.addEventListener('pagehide', () => { isPageHidden = true; syncAudioState(); });
         window.addEventListener('blur', () => { isPageHidden = true; syncAudioState(); });
         window.addEventListener('focus', () => { isPageHidden = document.hidden || false; syncAudioState(); });
-        document.addEventListener('pause', () => { isPageHidden = true; syncAudioState(); }, false);
-        document.addEventListener('resume', () => { isPageHidden = false; syncAudioState(); }, false);
 
         return {
           unlockOnFirstGesture() { isPageHidden = false; initContext(); syncAudioState(); startBgmLoop(); },
           toggle() {
-            soundEnabled = !soundEnabled;
-            initContext();
-            syncAudioState();
+            soundEnabled = !soundEnabled; initContext(); syncAudioState();
             if (soundEnabled) { startBgmLoop(); this.playSfx('shard'); }
             return soundEnabled;
           },
-          setMutedForAd(muted) {
-            isPageHidden = !!muted;
-            syncAudioState();
-          },
+          setMutedForAd(muted) { isPageHidden = !!muted; syncAudioState(); },
           isEnabled() { return soundEnabled; },
           playSfx(kind) {
             if (!soundEnabled || isPageHidden) return;
@@ -635,15 +584,10 @@
       })();
 
       // --- Trilingual System (TH / EN / ZH) ---
-      const SAVE_STORAGE_KEY = _0x5f2a[1];
-      const LANG_STORAGE_KEY = _0x5f2a[2];
-      const LB_STORAGE_KEY = _0x5f2a[3];
+      const SAVE_STORAGE_KEY = _0x5f2a[1], LANG_STORAGE_KEY = _0x5f2a[2], LB_STORAGE_KEY = _0x5f2a[3];
       const supportedLangs = ['th', 'en', 'zh'];
       let currentLang = 'th';
-      try {
-        const sl = localStorage.getItem(LANG_STORAGE_KEY);
-        if (supportedLangs.includes(sl)) currentLang = sl;
-      } catch (e) {}
+      try { const sl = localStorage.getItem(LANG_STORAGE_KEY); if (supportedLangs.includes(sl)) currentLang = sl; } catch (e) {}
       function tr(th, en, zh) { return currentLang === 'zh' ? (zh || en) : currentLang === 'en' ? en : th; }
 
       const stageThemes = [
@@ -656,72 +600,35 @@
         { stage: 7, name: 'ด่านที่ 7: บัลลังก์เทพสุริยันต์นิรันดร์กาล', nameEn: 'Stage 7: Celestial Sovereign Apex', nameZh: '第7关：永恒太阳神王座', shortTitle: 'ภารกิจด่านที่ 7: บัลลังก์เทพสุริยันต์', shortTitleEn: 'Stage 7: Celestial Apex', shortTitleZh: '第7关：太阳神王座', desc: 'จุดสูงสุดของมหาอาณาจักรเวหา ศึกตัดสินราชันย์โกเลมเทวะ', descEn: 'Supreme golden pantheon above the clouds!', descZh: '云海之上的黄金神殿巅峰！', bossTitle: '👑 บอส: จตุรเทพโกเลมสุริยันต์', bossTitleEn: '👑 Boss: Celestial Sun Overlord', bossTitleZh: '👑 首领：太阳神魔像天王', skyDay: 0xd97706, skySunset: 0x78350f, grassColor: 0xfde047, foliageColor: 0x38bdf8, golemBodyColor: 0xb45309, golemEyeColor: 0xffffff, golemName: 'โกเลมเทวะสุริยันต์', golemNameEn: 'Celestial Sun Golem', golemNameZh: '天界太阳神魔像' }
       ];
 
-      // --- 4 Time-Limited Knight Armor Skins (45 seconds duration) ---
       const armorSkinsCatalog = [
-        {
-          id: 'golden_sun',
-          nameTh: '🛡️ เกราะทองคำสุริยันต์', nameEn: '🛡️ Golden Sun Armor', nameZh: '🛡️ 黄金太阳神铠甲',
-          torso: 0xfacc15, arms: 0xf59e0b, legs: 0xb45309, crest: 0xfef08a,
-          bonusAtk: 12, bonusDef: 16, speedMult: 1.08, hex: '#fde047'
-        },
-        {
-          id: 'crimson_magma',
-          nameTh: '🔥 เกราะอสูรเพลิงแมกมา', nameEn: '🔥 Crimson Magma Armor', nameZh: '🔥 炼狱熔岩魔甲',
-          torso: 0xdc2626, arms: 0xf97316, legs: 0x7f1d1d, crest: 0xfb923c,
-          bonusAtk: 24, bonusDef: 10, speedMult: 1.10, hex: '#f97316'
-        },
-        {
-          id: 'glacia_frost',
-          nameTh: '❄️ เกราะน้ำแข็งนิรันดร์', nameEn: '❄️ Glacia Frost Armor', nameZh: '❄️ 极寒永恒冰甲',
-          torso: 0x38bdf8, arms: 0xe0f2fe, legs: 0x0284c7, crest: 0x7dd3fc,
-          bonusAtk: 10, bonusDef: 22, speedMult: 1.25, hex: '#7dd3fc'
-        },
-        {
-          id: 'astral_void',
-          nameTh: '🌌 เกราะดาราจักรทมิฬ', nameEn: '🌌 Astral Void Armor', nameZh: '🌌 星界虚空神甲',
-          torso: 0x9333ea, arms: 0xe879f9, legs: 0x3b0764, crest: 0xf0abfc,
-          bonusAtk: 20, bonusDef: 18, speedMult: 1.18, hex: '#e879f9'
-        }
+        { id: 'golden_sun', nameTh: '🛡️ เกราะทองคำสุริยันต์', nameEn: '🛡️ Golden Sun Armor', nameZh: '🛡️ 黄金太阳神铠甲', torso: 0xfacc15, arms: 0xf59e0b, legs: 0xb45309, crest: 0xfef08a, bonusAtk: 12, bonusDef: 16, speedMult: 1.08, hex: '#fde047' },
+        { id: 'crimson_magma', nameTh: '🔥 เกราะอสูรเพลิงแมกมา', nameEn: '🔥 Crimson Magma Armor', nameZh: '🔥 炼狱熔岩魔甲', torso: 0xdc2626, arms: 0xf97316, legs: 0x7f1d1d, crest: 0xfb923c, bonusAtk: 24, bonusDef: 10, speedMult: 1.10, hex: '#f97316' },
+        { id: 'glacia_frost', nameTh: '❄️ เกราะน้ำแข็งนิรันดร์', nameEn: '❄️ Glacia Frost Armor', nameZh: '❄️ 极寒永恒冰甲', torso: 0x38bdf8, arms: 0xe0f2fe, legs: 0x0284c7, crest: 0x7dd3fc, bonusAtk: 10, bonusDef: 22, speedMult: 1.25, hex: '#7dd3fc' },
+        { id: 'astral_void', nameTh: '🌌 เกราะดาราจักรทมิฬ', nameEn: '🌌 Astral Void Armor', nameZh: '🌌 星界虚空神甲', torso: 0x9333ea, arms: 0xe879f9, legs: 0x3b0764, crest: 0xf0abfc, bonusAtk: 20, bonusDef: 18, speedMult: 1.18, hex: '#e879f9' }
       ];
 
       const playerState = {
-        playerName: 'SkyKnight_TH',
-        stage: 1, maxUnlockedStage: 1, highestStage: 1, cityCycle: 0,
+        playerName: 'SkyKnight_TH', stage: 1, maxUnlockedStage: 1, highestStage: 1, cityCycle: 0,
         level: 1, hp: 140, maxHp: 140, mp: 70, maxMp: 70, exp: 0, nextExp: 100,
         atk: 22, def: 7, gold: 150, potions: 4, weaponLevel: 1,
         shards: 0, totalShards: 5, golemsDefeated: 0, golemGoal: 3, totalKillsAllTime: 0,
-        lastLostGold: 0,
-        activeArmor: null, armorTimer: 0,
+        lastLostGold: 0, activeArmor: null, armorTimer: 0,
         quests: { talkedEldrin: false, collectedShards: false, defeatedGolems: false, activatedBeacon: false },
         beaconActive: false, isSunset: false, inCutscene: false, isDead: false
       };
 
-      function getEffectiveAtk() {
-        return playerState.atk + (playerState.activeArmor ? playerState.activeArmor.bonusAtk : 0);
-      }
-      function getEffectiveDef() {
-        return playerState.def + (playerState.activeArmor ? playerState.activeArmor.bonusDef : 0);
-      }
+      function getEffectiveAtk() { return playerState.atk + (playerState.activeArmor ? playerState.activeArmor.bonusAtk : 0); }
+      function getEffectiveDef() { return playerState.def + (playerState.activeArmor ? playerState.activeArmor.bonusDef : 0); }
 
       function getWeaponEvolution(wLvl) {
-        if (wLvl >= 15) {
-          return { color: 0xe879f9, emissive: 0x9333ea, scale: 1.42, hexStr: '#e879f9', nameTh: `มหาศัสตราดาราจักรสีม่วง +${wLvl}`, nameEn: `Astral Void Godblade +${wLvl}`, nameZh: `星界虚空神剑 +${wLvl}` };
-        }
-        if (wLvl >= 10) {
-          return { color: 0xff5722, emissive: 0xdc2626, scale: 1.28, hexStr: '#ff5722', nameTh: `ดาบอสูรเพลิงแมกมา +${wLvl}`, nameEn: `Infernal Magma Blade +${wLvl}`, nameZh: `炼狱熔岩魔剑 +${wLvl}` };
-        }
-        if (wLvl >= 5) {
-          return { color: 0xfde047, emissive: 0xf59e0b, scale: 1.15, hexStr: '#fde047', nameTh: `ดาบราชันย์สุริยะสีทอง +${wLvl}`, nameEn: `Golden Sun Sovereign Blade +${wLvl}`, nameZh: `黄金太阳王圣剑 +${wLvl}` };
-        }
+        if (wLvl >= 15) return { color: 0xe879f9, emissive: 0x9333ea, scale: 1.42, hexStr: '#e879f9', nameTh: `มหาศัสตราดาราจักรสีม่วง +${wLvl}`, nameEn: `Astral Void Godblade +${wLvl}`, nameZh: `星界虚空神剑 +${wLvl}` };
+        if (wLvl >= 10) return { color: 0xff5722, emissive: 0xdc2626, scale: 1.28, hexStr: '#ff5722', nameTh: `ดาบอสูรเพลิงแมกมา +${wLvl}`, nameEn: `Infernal Magma Blade +${wLvl}`, nameZh: `炼狱熔岩魔剑 +${wLvl}` };
+        if (wLvl >= 5) return { color: 0xfde047, emissive: 0xf59e0b, scale: 1.15, hexStr: '#fde047', nameTh: `ดาบราชันย์สุริยะสีทอง +${wLvl}`, nameEn: `Golden Sun Sovereign Blade +${wLvl}`, nameZh: `黄金太阳王圣剑 +${wLvl}` };
         return { color: 0x38bdf8, emissive: 0x0284c7, scale: 1.0, hexStr: '#38bdf8', nameTh: `ดาบเวหาคริสตัลฟ้า +${wLvl}`, nameEn: `Azure Aether Skyblade +${wLvl}`, nameZh: `苍穹蓝晶圣剑 +${wLvl}` };
       }
 
-      function arePreBeaconQuestsComplete() {
-        return !!(playerState.quests.talkedEldrin && playerState.quests.collectedShards && playerState.quests.defeatedGolems);
-      }
-      function isAllQuestsComplete() {
-        return !!(arePreBeaconQuestsComplete() && playerState.quests.activatedBeacon);
-      }
+      function arePreBeaconQuestsComplete() { return !!(playerState.quests.talkedEldrin && playerState.quests.collectedShards && playerState.quests.defeatedGolems); }
+      function isAllQuestsComplete() { return !!(arePreBeaconQuestsComplete() && playerState.quests.activatedBeacon); }
 
       function getStageThemeByNumber(stageNum) {
         const stg = Math.max(1, stageNum || 1);
@@ -730,9 +637,7 @@
         const bossCnt = Math.min(14, stg);
         if (stg <= 7) {
           return Object.assign({}, base, {
-            bossTitle: `${base.bossTitle} x${bossCnt}`,
-            bossTitleEn: `${base.bossTitleEn} x${bossCnt}`,
-            bossTitleZh: `${base.bossTitleZh} x${bossCnt}`
+            bossTitle: `${base.bossTitle} x${bossCnt}`, bossTitleEn: `${base.bossTitleEn} x${bossCnt}`, bossTitleZh: `${base.bossTitleZh} x${bossCnt}`
           });
         }
         return Object.assign({}, base, {
@@ -743,14 +648,11 @@
           shortTitle: `ภารกิจด่านที่ ${stg} (ยุคที่ ${cycleIdx + 1})`,
           shortTitleEn: `Stage ${stg} Quests (Mk.${cycleIdx + 1})`,
           shortTitleZh: `第${stg}关任务 (第${cycleIdx + 1}代)`,
-          bossTitle: `👑 มหาบอสยักษ์ x${bossCnt}`,
-          bossTitleEn: `👑 Colossal Bosses x${bossCnt}`,
-          bossTitleZh: `👑 巨型魔像霸主 x${bossCnt}`
+          bossTitle: `👑 มหาบอสยักษ์ x${bossCnt}`, bossTitleEn: `👑 Colossal Bosses x${bossCnt}`, bossTitleZh: `👑 巨型魔像霸主 x${bossCnt}`
         });
       }
       function getCurrentTheme() { return getStageThemeByNumber(playerState.stage); }
 
-      // --- Leaderboard System ---
       function calculatePlayerScore() {
         const bestStg = Math.max(playerState.stage, playerState.highestStage || 1);
         return bestStg * 1200 + playerState.level * 280 + playerState.weaponLevel * 220 + (playerState.totalKillsAllTime || 0) * 45 + playerState.gold;
@@ -765,17 +667,11 @@
           { name: 'SkyWalker_01', stage: 3, level: 4, weapon: 2, score: 5240, isMe: false }
         ];
         let customList = [];
-        try {
-          const raw = localStorage.getItem(LB_STORAGE_KEY);
-          if (raw) customList = JSON.parse(raw);
-        } catch (e) {}
+        try { const raw = localStorage.getItem(LB_STORAGE_KEY); if (raw) customList = JSON.parse(raw); } catch (e) {}
         const myEntry = {
           name: playerState.playerName || 'SkyKnight_TH',
           stage: Math.max(playerState.stage, playerState.highestStage || 1),
-          level: playerState.level,
-          weapon: playerState.weaponLevel,
-          score: calculatePlayerScore(),
-          isMe: true
+          level: playerState.level, weapon: playerState.weaponLevel, score: calculatePlayerScore(), isMe: true
         };
         const merged = defaultRivals.concat(customList.filter((c) => c.name !== myEntry.name));
         merged.push(myEntry);
@@ -785,9 +681,7 @@
 
       function savePlayerToLeaderboard() {
         const inp = document.getElementById('lb-player-name');
-        if (inp && inp.value.trim()) {
-          playerState.playerName = inp.value.trim().slice(0, 18);
-        }
+        if (inp && inp.value.trim()) playerState.playerName = inp.value.trim().slice(0, 18);
         try {
           let customList = [];
           const raw = localStorage.getItem(LB_STORAGE_KEY);
@@ -795,27 +689,16 @@
           const myName = playerState.playerName;
           customList = customList.filter((c) => c.name !== myName);
           customList.push({
-            name: myName,
-            stage: Math.max(playerState.stage, playerState.highestStage || 1),
-            level: playerState.level,
-            weapon: playerState.weaponLevel,
-            score: calculatePlayerScore()
+            name: myName, stage: Math.max(playerState.stage, playerState.highestStage || 1),
+            level: playerState.level, weapon: playerState.weaponLevel, score: calculatePlayerScore()
           });
           localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(customList.slice(-15)));
         } catch (e) {}
       }
 
       function renderLeaderboardModal() {
-        document.getElementById('lb-title').textContent = tr(
-          '🏆 ตารางจัดอันดับผู้พิชิตเวหา (Sky Knights Leaderboard)',
-          '🏆 Sky Knights Leaderboard',
-          '🏆 苍穹骑士排行榜 (Leaderboard)'
-        );
-        document.getElementById('lb-sub').textContent = tr(
-          'คำนวณคะแนนจาก: ด่านสูงสุด + เลเวล + ระดับดาบตีบวก + จำนวนโกเลมที่ปราบ',
-          'Score based on: Highest Stage + Level + Blade Upgrade + Golems Defeated',
-          '积分计算：最高关卡 + 等级 + 圣剑强化等级 + 击败魔像数量'
-        );
+        document.getElementById('lb-title').textContent = tr('🏆 ตารางจัดอันดับผู้พิชิตเวหา (Sky Knights Leaderboard)', '🏆 Sky Knights Leaderboard', '🏆 苍穹骑士排行榜 (Leaderboard)');
+        document.getElementById('lb-sub').textContent = tr('คำนวณคะแนนจาก: ด่านสูงสุด + เลเวล + ระดับดาบตีบวก + จำนวนโกเลมที่ปราบ', 'Score based on: Highest Stage + Level + Blade Upgrade + Golems Defeated', '积分计算：最高关卡 + 等级 + 圣剑强化等级 + 击败魔像数量');
         document.getElementById('btn-close-lb').textContent = tr('✕ ปิดหน้าต่าง', '✕ Close', '✕ 关闭');
         document.getElementById('lb-name-lbl').textContent = tr('✏️ ชื่ออัศวินของคุณ:', '✏️ Your Knight Name:', '✏️ 你的骑士名称：');
         document.getElementById('btn-save-lb-name').textContent = tr('💾 อัปเดตชื่อ & คะแนน', '💾 Update Score', '💾 更新名称与积分');
@@ -833,13 +716,7 @@
           if (item.isMe) trEl.className = 'lb-row-me';
           const medal = idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : `${idx + 1}`;
           const youTag = item.isMe ? tr(' (คุณ)', ' (YOU)', ' (你)') : '';
-          trEl.innerHTML = `
-            <td>${medal}</td>
-            <td>\${item.name}\${youTag}</td>
-            <td>${tr('ด่าน', 'Stage', '第')} ${item.stage}</td>
-            <td>Lv.\${item.level} / +\${item.weapon}</td>
-            <td style="text-align: right; font-variant-numeric: tabular-nums;">${item.score.toLocaleString()}</td>
-          `;
+          trEl.innerHTML = `<td>${medal}</td><td>${item.name}${youTag}</td><td>${tr('ด่าน', 'Stage', '第')} ${item.stage}</td><td>Lv.${item.level} / +${item.weapon}</td><td style="text-align: right; font-variant-numeric: tabular-nums;">${item.score.toLocaleString()}</td>`;
           tbody.appendChild(trEl);
         });
       }
@@ -848,8 +725,7 @@
         try {
           savePlayerToLeaderboard();
           localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify({
-            playerName: playerState.playerName,
-            stage: playerState.stage, maxUnlockedStage: playerState.maxUnlockedStage, highestStage: playerState.highestStage,
+            playerName: playerState.playerName, stage: playerState.stage, maxUnlockedStage: playerState.maxUnlockedStage, highestStage: playerState.highestStage,
             level: playerState.level, hp: playerState.hp, maxHp: playerState.maxHp, mp: playerState.mp, maxMp: playerState.maxMp,
             exp: playerState.exp, nextExp: playerState.nextExp, atk: playerState.atk, def: playerState.def,
             gold: playerState.gold, potions: playerState.potions, weaponLevel: playerState.weaponLevel,
@@ -880,8 +756,7 @@
             gold: typeof d.gold === 'number' ? d.gold : 150, potions: typeof d.potions === 'number' ? d.potions : 4,
             weaponLevel: d.weaponLevel || 1, shards: d.shards || 0, totalShards: d.totalShards || 5,
             golemsDefeated: d.golemsDefeated || 0, golemGoal: d.golemGoal || 3,
-            totalKillsAllTime: d.totalKillsAllTime || 0,
-            beaconActive: !!d.beaconActive, isSunset: !!d.isSunset
+            totalKillsAllTime: d.totalKillsAllTime || 0, beaconActive: !!d.beaconActive, isSunset: !!d.isSunset
           });
           if (d.quests) Object.assign(playerState.quests, d.quests);
           const inp = document.getElementById('lb-player-name');
@@ -932,8 +807,7 @@
 
       function createVoxelBox(w, h, d, color, x, y, z, opts = {}) {
         const mesh = new THREE.Mesh(sharedBoxGeo, getVoxelMat(color, opts));
-        mesh.scale.set(w, h, d);
-        mesh.position.set(x, y, z);
+        mesh.scale.set(w, h, d); mesh.position.set(x, y, z);
         mesh.castShadow = opts.castShadow !== undefined ? opts.castShadow : true;
         mesh.receiveShadow = true;
         return mesh;
@@ -960,9 +834,7 @@
                 const dist = Math.sqrt(dSq);
                 pos.x += (dx / dist) * (radius - dist);
                 pos.z += (dz / dist) * (radius - dist);
-              } else {
-                pos.x = ob.minX - radius;
-              }
+              } else pos.x = ob.minX - radius;
             }
           }
         }
@@ -982,8 +854,7 @@
       function createFloatingIsland(cx, cy, cz, w, d, grassCol, rockCol) {
         const g = new THREE.Group();
         const top = createVoxelBox(w, 1.5, d, grassCol, cx, cy - 0.75, cz, { dynamic: true });
-        dynamicGrassMats.push(top.material);
-        g.add(top);
+        dynamicGrassMats.push(top.material); g.add(top);
         registerSurface(cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2, cy);
         for (let i = 1; i <= 4; i++) {
           const s = Math.pow(0.76, i);
@@ -1099,41 +970,29 @@
       function rebuildCityLayoutForCycle(cycleIdx) {
         builtCityCycle = cycleIdx;
         while (cityStructuresGroup.children.length > 0) cityStructuresGroup.remove(cityStructuresGroup.children[0]);
-        dynamicCityObstacles.length = 0;
-        dynamicFoliageMats.length = 0;
+        dynamicCityObstacles.length = 0; dynamicFoliageMats.length = 0;
         const v = cycleIdx % 3;
         const fc = getCurrentTheme().foliageColor;
         if (v === 0) {
-          createVoxelHouse(-10, 0, -9, 0xf1f5f9, 0x2563eb);
-          createVoxelHouse(10, 0, -9, 0xf1f5f9, 0x0284c7);
+          createVoxelHouse(-10, 0, -9, 0xf1f5f9, 0x2563eb); createVoxelHouse(10, 0, -9, 0xf1f5f9, 0x0284c7);
           createVoxelTree(-12, 0, 10, fc); createVoxelTree(12, 0, 10, fc);
           createVoxelHouse(-36, 0, -4, 0xd6d3d1, 0xd97706);
           createVoxelTree(36, 0, -5, fc); createVoxelTree(-5, 0, 36, fc); createVoxelTree(5, 0, 36, fc);
-          createVoxelWatchtower(-41, 0, -42, 0x475569, 0xef4444);
-          createVoxelWatchtower(-27, 0, -42, 0x475569, 0xef4444);
-          createVoxelHouse(34, 0, -39, 0xe2e8f0, 0x0284c7);
-          createVoxelHouse(-36, 0, 36, 0xfef08a, 0xb45309);
+          createVoxelWatchtower(-41, 0, -42, 0x475569, 0xef4444); createVoxelWatchtower(-27, 0, -42, 0x475569, 0xef4444);
+          createVoxelHouse(34, 0, -39, 0xe2e8f0, 0x0284c7); createVoxelHouse(-36, 0, 36, 0xfef08a, 0xb45309);
         } else if (v === 1) {
-          createVoxelHouse(-11, 0, -11, 0xe2e8f0, 0x7c3aed);
-          createVoxelHouse(11, 0, -11, 0xe2e8f0, 0x7c3aed);
-          createVoxelHouse(-11, 0, 11, 0xe2e8f0, 0x0284c7);
-          createVoxelHouse(11, 0, 11, 0xe2e8f0, 0x0284c7);
+          createVoxelHouse(-11, 0, -11, 0xe2e8f0, 0x7c3aed); createVoxelHouse(11, 0, -11, 0xe2e8f0, 0x7c3aed);
+          createVoxelHouse(-11, 0, 11, 0xe2e8f0, 0x0284c7); createVoxelHouse(11, 0, 11, 0xe2e8f0, 0x0284c7);
           createVoxelWatchtower(-38, 0, 5, 0x475569, 0xf59e0b);
-          createVoxelWatchtower(-8, 0, -42, 0x334155, 0x38bdf8);
-          createVoxelWatchtower(8, 0, -42, 0x334155, 0x38bdf8);
+          createVoxelWatchtower(-8, 0, -42, 0x334155, 0x38bdf8); createVoxelWatchtower(8, 0, -42, 0x334155, 0x38bdf8);
           createVoxelHouse(0, 0, 38, 0xfef3c7, 0xec4899);
-          createVoxelWatchtower(29, 0, -40, 0xe2e8f0, 0x0284c7);
-          createVoxelWatchtower(39, 0, -40, 0xe2e8f0, 0x0284c7);
+          createVoxelWatchtower(29, 0, -40, 0xe2e8f0, 0x0284c7); createVoxelWatchtower(39, 0, -40, 0xe2e8f0, 0x0284c7);
         } else {
-          createVoxelWatchtower(-8.5, 0, -10.5, 0xe2e8f0, 0xfacc15);
-          createVoxelWatchtower(8.5, 0, -10.5, 0xe2e8f0, 0xfacc15);
-          createVoxelHouse(-12, 0, 0, 0xf1f5f9, 0x4f46e5);
-          createVoxelHouse(12, 0, 0, 0xf1f5f9, 0x4f46e5);
+          createVoxelWatchtower(-8.5, 0, -10.5, 0xe2e8f0, 0xfacc15); createVoxelWatchtower(8.5, 0, -10.5, 0xe2e8f0, 0xfacc15);
+          createVoxelHouse(-12, 0, 0, 0xf1f5f9, 0x4f46e5); createVoxelHouse(12, 0, 0, 0xf1f5f9, 0x4f46e5);
           createVoxelWatchtower(-38, 0, -5, 0x78350f, 0xf97316);
-          createVoxelHouse(-7, 0, -41, 0xe2e8f0, 0x9333ea);
-          createVoxelHouse(7, 0, -41, 0xe2e8f0, 0x9333ea);
-          createVoxelWatchtower(-5, 0, 37, 0xe2e8f0, 0xec4899);
-          createVoxelWatchtower(5, 0, 37, 0xe2e8f0, 0xec4899);
+          createVoxelHouse(-7, 0, -41, 0xe2e8f0, 0x9333ea); createVoxelHouse(7, 0, -41, 0xe2e8f0, 0x9333ea);
+          createVoxelWatchtower(-5, 0, 37, 0xe2e8f0, 0xec4899); createVoxelWatchtower(5, 0, 37, 0xe2e8f0, 0xec4899);
         }
       }
 
@@ -1148,13 +1007,11 @@
         const eyeL = createVoxelBox(0.16, 0.16, 0.1, 0x0f172a, -0.22, 2.58, 0.48);
         const eyeR = createVoxelBox(0.16, 0.16, 0.1, 0x0f172a, 0.22, 2.58, 0.48);
 
-        const armL = new THREE.Group();
-        armL.position.set(-0.75, 1.88, 0);
+        const armL = new THREE.Group(); armL.position.set(-0.75, 1.88, 0);
         const armLMesh = createVoxelBox(0.38, 0.92, 0.38, colors.arms, 0, -0.40, 0, { dynamic: isHero });
         armL.add(armLMesh);
 
-        const armR = new THREE.Group();
-        armR.position.set(0.75, 1.88, 0);
+        const armR = new THREE.Group(); armR.position.set(0.75, 1.88, 0);
         const armRMesh = createVoxelBox(0.38, 0.92, 0.38, colors.arms, 0, -0.40, 0, { dynamic: isHero });
         armR.add(armRMesh);
 
@@ -1163,17 +1020,12 @@
           armorPauldronL = createVoxelBox(0.54, 0.36, 0.54, 0xfacc15, 0, -0.05, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.6, dynamic: true });
           armorPauldronR = createVoxelBox(0.54, 0.36, 0.54, 0xfacc15, 0, -0.05, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.6, dynamic: true });
           armorCrest = createVoxelBox(0.24, 0.55, 0.75, 0xfef08a, 0, 3.22, -0.05, { emissive: 0xf59e0b, emissiveIntensity: 0.8, dynamic: true });
-          armorPauldronL.visible = false;
-          armorPauldronR.visible = false;
-          armorCrest.visible = false;
-          armL.add(armorPauldronL);
-          armR.add(armorPauldronR);
-          root.add(armorCrest);
+          armorPauldronL.visible = false; armorPauldronR.visible = false; armorCrest.visible = false;
+          armL.add(armorPauldronL); armR.add(armorPauldronR); root.add(armorCrest);
 
           armR.add(createVoxelBox(0.32, 0.26, 0.34, 0xfde68a, 0, -0.82, 0.08));
           swordPivot = new THREE.Group();
-          swordPivot.position.set(0, -0.82, 0.18);
-          swordPivot.rotation.set(0.62, 0, -0.08);
+          swordPivot.position.set(0, -0.82, 0.18); swordPivot.rotation.set(0.62, 0, -0.08);
           const pommel = createVoxelBox(0.22, 0.20, 0.22, 0xf59e0b, 0, -0.26, 0);
           const grip = createVoxelBox(0.15, 0.42, 0.15, 0x92400e, 0, 0, 0);
           const guard = createVoxelBox(0.58, 0.15, 0.24, 0xf59e0b, 0, 0.24, 0);
@@ -1193,38 +1045,24 @@
 
       const swordRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.0 });
       const swordSlashMesh = new THREE.Mesh(new THREE.RingGeometry(1.1, 2.5, 24), swordRingMat);
-      swordSlashMesh.rotation.x = Math.PI / 2;
-      swordSlashMesh.position.y = 1.2;
+      swordSlashMesh.rotation.x = Math.PI / 2; swordSlashMesh.position.y = 1.2;
       playerObj.add(swordSlashMesh);
 
       function applyArmorSkinVisuals() {
-        const u = playerObj.userData;
-        const skin = playerState.activeArmor;
+        const u = playerObj.userData, skin = playerState.activeArmor;
         if (skin) {
-          u.torso.material.color.setHex(skin.torso);
-          u.torso.material.emissive.setHex(skin.torso);
-          u.torso.material.emissiveIntensity = 0.28;
-          u.armLMesh.material.color.setHex(skin.arms);
-          u.armRMesh.material.color.setHex(skin.arms);
-          u.legL.material.color.setHex(skin.legs);
-          u.legR.material.color.setHex(skin.legs);
-          u.armorPauldronL.material.color.setHex(skin.arms);
-          u.armorPauldronL.material.emissive.setHex(skin.torso);
-          u.armorPauldronR.material.color.setHex(skin.arms);
-          u.armorPauldronR.material.emissive.setHex(skin.torso);
-          u.armorCrest.material.color.setHex(skin.crest);
-          u.armorCrest.material.emissive.setHex(skin.crest);
-          u.armorPauldronL.visible = true;
-          u.armorPauldronR.visible = true;
+          u.torso.material.color.setHex(skin.torso); u.torso.material.emissive.setHex(skin.torso); u.torso.material.emissiveIntensity = 0.28;
+          u.armLMesh.material.color.setHex(skin.arms); u.armRMesh.material.color.setHex(skin.arms);
+          u.legL.material.color.setHex(skin.legs); u.legR.material.color.setHex(skin.legs);
+          u.armorPauldronL.material.color.setHex(skin.arms); u.armorPauldronL.material.emissive.setHex(skin.torso);
+          u.armorPauldronR.material.color.setHex(skin.arms); u.armorPauldronR.material.emissive.setHex(skin.torso);
+          u.armorCrest.material.color.setHex(skin.crest); u.armorCrest.material.emissive.setHex(skin.crest);
+          u.armorPauldronL.visible = true; u.armorPauldronR.visible = true;
           u.armorCrest.visible = getCurrentCamMode() !== 'knight_eye';
         } else {
-          u.torso.material.color.setHex(0x0284c7);
-          u.torso.material.emissive.setHex(0x000000);
-          u.torso.material.emissiveIntensity = 0;
-          u.armLMesh.material.color.setHex(0x38bdf8);
-          u.armRMesh.material.color.setHex(0x38bdf8);
-          u.legL.material.color.setHex(0x1e3a8a);
-          u.legR.material.color.setHex(0x1e3a8a);
+          u.torso.material.color.setHex(0x0284c7); u.torso.material.emissive.setHex(0x000000); u.torso.material.emissiveIntensity = 0;
+          u.armLMesh.material.color.setHex(0x38bdf8); u.armRMesh.material.color.setHex(0x38bdf8);
+          u.legL.material.color.setHex(0x1e3a8a); u.legR.material.color.setHex(0x1e3a8a);
           if (u.armorPauldronL) u.armorPauldronL.visible = false;
           if (u.armorPauldronR) u.armorPauldronR.visible = false;
           if (u.armorCrest) u.armorCrest.visible = false;
@@ -1232,9 +1070,7 @@
       }
 
       const armorPickups = [];
-      const armorSpawnCoords = [
-        [7, -8], [-8, 11], [-29, -3], [30, 5], [0, -29], [5, 31], [-32, -31], [31, -33], [-31, 32]
-      ];
+      const armorSpawnCoords = [[7, -8], [-8, 11], [-29, -3], [30, 5], [0, -29], [5, 31], [-32, -31], [31, -33], [-31, 32]];
 
       function spawnRandomArmorPickups(count = 3) {
         armorPickups.forEach((ap) => scene.remove(ap.mesh));
@@ -1254,35 +1090,26 @@
           const pL = createVoxelBox(0.42, 0.35, 0.48, skin.arms, -0.62, 0.52, 0, { emissive: skin.crest, emissiveIntensity: 0.8 });
           const pR = createVoxelBox(0.42, 0.35, 0.48, skin.arms, 0.62, 0.52, 0, { emissive: skin.crest, emissiveIntensity: 0.8 });
           const helm = createVoxelBox(0.55, 0.45, 0.55, skin.crest, 0, 0.95, 0, { emissive: skin.crest, emissiveIntensity: 0.9 });
-          g.add(chest, pL, pR, helm);
-          g.position.copy(pos);
+          g.add(chest, pL, pR, helm); g.position.copy(pos);
           scene.add(g);
           armorPickups.push({ mesh: g, x: pos.x, z: pos.z, skin, active: true });
         }
       }
 
       function equipTemporaryArmorSkin(skin) {
-        playerState.activeArmor = skin;
-        playerState.armorTimer = 45.0;
-        applyArmorSkinVisuals();
-        AudioEngine.playSfx('upgrade');
-        showHeroCardBriefly(3500);
-        updateHUD(false);
+        playerState.activeArmor = skin; playerState.armorTimer = 45.0;
+        applyArmorSkinVisuals(); AudioEngine.playSfx('upgrade');
+        showHeroCardBriefly(3500); updateHUD(false);
         spawnVoxelBurst(playerObj.position.clone(), skin.torso, 24);
         const sName = tr(skin.nameTh, skin.nameEn, skin.nameZh);
-        spawnFloatingText(
-          playerObj.position.clone().add(new THREE.Vector3(0, 3.4, 0)),
-          `${sName}! (ATK+${skin.bonusAtk} DEF+${skin.bonusDef} | 45s)`,
-          skin.hex
-        );
+        spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.4, 0)), `${sName}! (ATK+${skin.bonusAtk} DEF+${skin.bonusDef} | 45s)`, skin.hex);
       }
 
       function applyWeaponEvolutionVisuals() {
         const evo = getWeaponEvolution(playerState.weaponLevel);
         const blade = playerObj.userData.swordBlade;
         if (blade) {
-          blade.material.color.setHex(evo.color);
-          blade.material.emissive.setHex(evo.emissive);
+          blade.material.color.setHex(evo.color); blade.material.emissive.setHex(evo.emissive);
           blade.scale.set(0.14 * evo.scale, 1.78 * evo.scale, 0.26 * evo.scale);
           blade.position.y = 0.29 + (1.78 * evo.scale) * 0.5;
         }
@@ -1291,16 +1118,10 @@
 
       // --- Y8 Rewarded Ad Integration #1: Claim Bonus Gold & Potion ---
       function grantStandardBonusFallback() {
-        playerState.gold += 200;
-        playerState.potions += 1;
-        updateHUD(true);
-        showHeroCardBriefly(3800);
+        playerState.gold += 200; playerState.potions += 1;
+        updateHUD(true); showHeroCardBriefly(3800);
         spawnVoxelBurst(playerObj.position.clone(), 0xfde047, 22);
-        spawnFloatingText(
-          playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)),
-          tr('🎁 รับโบนัสสำเร็จ! +200 Gold & +1 ยา HP!', '🎁 Bonus Claimed! +200 Gold & +1 HP Potion!', '🎁 奖励已领取！+200 金币 & +1 生命药水！'),
-          '#fde047'
-        );
+        spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr('🎁 รับโบนัสสำเร็จ! +200 Gold & +1 ยา HP!', '🎁 Bonus Claimed! +200 Gold & +1 HP Potion!', '🎁 奖励已领取！+200 金币 & +1 生命药水！'), '#fde047');
       }
 
       function claimBonusGoldReward() {
@@ -1310,65 +1131,37 @@
           y8Sdk.showAd({
             type: "reward",
             name: "bonus-gold",
-            beforeAd: () => {
-              playerState.inCutscene = true;
-              AudioEngine.setMutedForAd(true);
-            },
-            afterAd: () => {
-              playerState.inCutscene = false;
-              AudioEngine.setMutedForAd(false);
-            },
+            beforeAd: () => { playerState.inCutscene = true; AudioEngine.setMutedForAd(true); },
+            afterAd: () => { playerState.inCutscene = false; AudioEngine.setMutedForAd(false); },
             beforeReward: (showAdFn) => showAdFn(),
             adDismissed: () => {
-              playerState.inCutscene = false;
-              AudioEngine.setMutedForAd(false);
-              spawnFloatingText(
-                playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)),
-                tr('⚠️ ข้ามโฆษณา จึงไม่ได้รับโบนัสพิเศษ', '⚠️ Ad skipped, no bonus granted', '⚠️ 已跳过广告，未获得奖励'),
-                '#f87171'
-              );
+              playerState.inCutscene = false; AudioEngine.setMutedForAd(false);
+              spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr('⚠️ ข้ามโฆษณา จึงไม่ได้รับโบนัสพิเศษ', '⚠️ Ad skipped, no bonus granted', '⚠️ 已跳过广告，未获得奖励'), '#f87171');
             },
             adViewed: () => {
-              rewardGranted = true;
-              playerState.inCutscene = false;
-              AudioEngine.setMutedForAd(false);
-              playerState.gold += 300;
-              playerState.potions += 2;
-              updateHUD(true);
-              showHeroCardBriefly(3800);
+              rewardGranted = true; playerState.inCutscene = false; AudioEngine.setMutedForAd(false);
+              playerState.gold += 300; playerState.potions += 2;
+              updateHUD(true); showHeroCardBriefly(3800);
               spawnVoxelBurst(playerObj.position.clone(), 0xfde047, 26);
-              spawnFloatingText(
-                playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)),
-                tr('🎁 ขอบคุณที่รับชมโฆษณา Y8! รับโบนัสคูณสอง +300G & +2 ยา HP!', '🎁 Y8 Ad Completed! Received +300G & +2 HP Potions!', '🎁 感谢观看 Y8 广告！获得双倍奖励 +300 金币 & +2 生命药水！'),
-                '#fde047'
-              );
+              spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr('🎁 ขอบคุณที่รับชมโฆษณา Y8! รับโบนัสคูณสอง +300G & +2 ยา HP!', '🎁 Y8 Ad Completed! Received +300G & +2 HP Potions!', '🎁 感谢观看 Y8 广告！获得双倍奖励 +300 金币 & +2 生命药水！'), '#fde047');
             },
             adBreakDone: (info) => {
-              playerState.inCutscene = false;
-              AudioEngine.setMutedForAd(false);
-              if (!rewardGranted && info && info.breakStatus && info.breakStatus !== 'viewed' && info.breakStatus !== 'dismissed') {
-                grantStandardBonusFallback();
-              }
+              playerState.inCutscene = false; AudioEngine.setMutedForAd(false);
+              if (!rewardGranted && info && info.breakStatus && info.breakStatus !== 'viewed' && info.breakStatus !== 'dismissed') grantStandardBonusFallback();
             }
-          }).catch((e) => {
-            console.warn("Y8 Rewarded Ad fallback:", e);
-            playerState.inCutscene = false;
-            AudioEngine.setMutedForAd(false);
+          }).catch(() => {
+            playerState.inCutscene = false; AudioEngine.setMutedForAd(false);
             grantStandardBonusFallback();
           });
-        } else {
-          grantStandardBonusFallback();
-        }
+        } else grantStandardBonusFallback();
       }
 
       // NPCs
       const npcs = [];
       function spawnNPC(nameTh, nameEn, nameZh, role, x, z, colors, dlgGen) {
-        const mesh = createVoxelCharacter(colors);
-        mesh.position.set(x, 0, z);
+        const mesh = createVoxelCharacter(colors); mesh.position.set(x, 0, z);
         const marker = createVoxelBox(0.35, 0.35, 0.35, 0xfacc15, 0, 3.55, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.85 });
-        mesh.add(marker);
-        scene.add(mesh);
+        mesh.add(marker); scene.add(mesh);
         registerObstacle(x, z, 0.55, 0.55, 3.2, false);
         npcs.push({ nameTh, nameEn, nameZh, role, mesh, marker, x, z, dlgGenerator: dlgGen });
       }
@@ -1379,10 +1172,7 @@
           ? tr(`เสาสัญญาณเวหาเปิดแล้ว! จงเดินไปขึ้นยานที่ "ท่าเรือเหาะตะวันออก" เพื่อเดินทางสู่ด่านที่ ${playerState.stage + 1}!`, `The Sky Beacon is active! Walk to the East Airship Dock to depart for Stage ${playerState.stage + 1}!`, `天空信标已点亮！请步行前往“东方飞空艇码头”前往第 ${playerState.stage + 1} 关！`)
           : tr(`ยินดีต้อนรับสู่ ${getCurrentTheme().name}! จงเก็บผลึกเอเธอร์ ${playerState.totalShards} ชิ้น ปราบโกเลม ${playerState.golemGoal} ตัว และอย่าลืมเก็บ "ชุดเกราะอัศวินเวลาจำกัด (45s)" ที่สุ่มดรอปตามเกาะด้วยนะ!`, `Welcome to ${getCurrentTheme().nameEn}! Collect ${playerState.totalShards} Shards, defeat ${playerState.golemGoal} Golems, and hunt for 45s Time-Limited Armor Skins across the islands!`, `欢迎来到${getCurrentTheme().nameZh}！请收集 ${playerState.totalShards} 颗水晶，击败 ${playerState.golemGoal} 只魔像，并寻找岛上随机刷新的“45秒限时神甲”！`),
         actions: [
-          {
-            label: tr('✨ ฟื้นฟู HP/MP เต็ม & เซฟเกม (ฟรี)', '✨ Full Heal HP/MP & Save', '✨ 免费回满 HP/MP 并保存'),
-            fn: () => { playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp; hasExplicitSaveSession = true; AudioEngine.playSfx('heal'); updateHUD(true); closeDialogue(); }
-          },
+          { label: tr('✨ ฟื้นฟู HP/MP เต็ม & เซฟเกม (ฟรี)', '✨ Full Heal HP/MP & Save', '✨ 免费回满 HP/MP 并保存'), fn: () => { playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp; hasExplicitSaveSession = true; AudioEngine.playSfx('heal'); updateHUD(true); closeDialogue(); } },
           { label: tr('รับทราบ!', 'Understood!', '明白！'), secondary: true, fn: closeDialogue }
         ]
       }));
@@ -1391,19 +1181,14 @@
         const cost = playerState.weaponLevel * 80;
         return {
           speaker: tr('ช่างตีเหล็กริเว็ต (Blacksmith Rivet)', 'Blacksmith Rivet', '铁匠里维特'),
-          text: tr(
-            `ตีบวกดาบถึง +5 จะเปลี่ยนเป็น "ดาบสีทองสุริยะ" และ +10 จะกลายเป็น "ดาบสีเพลิงแมกมา"! หรือจะลองสุ่มสวมใส่ "ชุดเกราะอัศวิน (45 วินาที)" ก็ได้นะ!`,
-            `Upgrade to +5 for the Golden Sun Blade and +10 for the Magma Blade! Or equip a 45-second Legendary Armor Skin!`,
-            `强化至 +5 解锁“黄金太阳圣剑”，+10 解锁“炼狱熔岩魔剑”！也可在此锻造穿戴 45 秒限时神甲！`
-          ),
+          text: tr('ตีบวกดาบถึง +5 จะเปลี่ยนเป็น "ดาบสีทองสุริยะ" และ +10 จะกลายเป็น "ดาบสีเพลิงแมกมา"! หรือจะลองสุ่มสวมใส่ "ชุดเกราะอัศวิน (45 วินาที)" ก็ได้นะ!', 'Upgrade to +5 for the Golden Sun Blade and +10 for the Magma Blade! Or equip a 45-second Legendary Armor Skin!', '强化至 +5 解锁“黄金太阳圣剑”，+10 解锁“炼狱熔岩魔剑”！也可在此锻造穿戴 45 秒限时神甲！'),
           actions: [
             {
               label: tr(`⚒️ ตีบวกดาบ +${playerState.weaponLevel + 1} (${cost} Gold)`, `⚒️ Upgrade Blade +${playerState.weaponLevel + 1} (${cost}G)`, `⚒️ 强化圣剑 +${playerState.weaponLevel + 1} (${cost}金币)`),
               fn: () => {
                 if (playerState.gold >= cost) {
                   playerState.gold -= cost; playerState.weaponLevel += 1; playerState.atk += 9;
-                  applyWeaponEvolutionVisuals();
-                  AudioEngine.playSfx('upgrade'); updateHUD(true); showHeroCardBriefly(3500);
+                  applyWeaponEvolutionVisuals(); AudioEngine.playSfx('upgrade'); updateHUD(true); showHeroCardBriefly(3500);
                   const evo = getWeaponEvolution(playerState.weaponLevel);
                   spawnVoxelBurst(playerObj.position.clone(), evo.color, 20);
                   spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), `⚔️ ${tr(evo.nameTh, evo.nameEn, evo.nameZh)}!`, evo.hexStr);
@@ -1419,8 +1204,7 @@
               fn: () => {
                 if (playerState.gold >= 50) {
                   playerState.gold -= 50;
-                  const randSkin = armorSkinsCatalog[Math.floor(Math.random() * armorSkinsCatalog.length)];
-                  equipTemporaryArmorSkin(randSkin);
+                  equipTemporaryArmorSkin(armorSkinsCatalog[Math.floor(Math.random() * armorSkinsCatalog.length)]);
                   closeDialogue();
                 } else {
                   AudioEngine.playSfx('hit');
@@ -1428,10 +1212,7 @@
                 }
               }
             },
-            {
-              label: tr('🎁 รับโบนัสทองตีบวกฟรี (+200 Gold)', '🎁 Free +200 Bonus Gold', '🎁 免费领取 +200 强化金币'),
-              fn: () => { claimBonusGoldReward(); openDialogue(npcs[1]); }
-            },
+            { label: tr('🎁 รับโบนัสทองตีบวกฟรี (+200 Gold)', '🎁 Free +200 Bonus Gold', '🎁 免费领取 +200 强化金币'), fn: () => { claimBonusGoldReward(); openDialogue(npcs[1]); } },
             { label: tr('ปิด', 'Close', '关闭'), secondary: true, fn: closeDialogue }
           ]
         };
@@ -1461,39 +1242,22 @@
         ]
       }));
 
-      npcs.push({
-        nameTh: 'เสาสัญญาณเวหา (หอคอยเหนือ)', nameEn: 'North Sky Beacon Spire', nameZh: '北方天空信标塔',
-        role: 'BeaconTower', mesh: beaconGroup, marker: beaconCrystal, x: 0, z: -32.2,
-        dlgGenerator: () => npcs[2].dlgGenerator()
-      });
-      npcs.push({
-        nameTh: 'ฐานขึ้นยานเรือเหาะ (ท่าเรือตะวันออก)', nameEn: 'Airship Boarding Pad', nameZh: '飞空艇登船台',
-        role: 'BoardingPad', mesh: boardingPadGroup, marker: boardingPadRing, x: 38.5, z: 0,
-        dlgGenerator: () => npcs[3].dlgGenerator()
-      });
+      npcs.push({ nameTh: 'เสาสัญญาณเวหา (หอคอยเหนือ)', nameEn: 'North Sky Beacon Spire', nameZh: '北方天空信标塔', role: 'BeaconTower', mesh: beaconGroup, marker: beaconCrystal, x: 0, z: -32.2, dlgGenerator: () => npcs[2].dlgGenerator() });
+      npcs.push({ nameTh: 'ฐานขึ้นยานเรือเหาะ (ท่าเรือตะวันออก)', nameEn: 'Airship Boarding Pad', nameZh: '飞空艇登船台', role: 'BoardingPad', mesh: boardingPadGroup, marker: boardingPadRing, x: 38.5, z: 0, dlgGenerator: () => npcs[3].dlgGenerator() });
 
       const shardList = [];
-      const shardCandidatePool = [
-        [9,9], [-11,8], [11,-14], [-13,-14], [0,13], [14,4], [-14,-5],
-        [-30,7], [-40,6], [-28,-7], [-7,-41], [7,-41], [-8,-29], [8,-29],
-        [31,-7], [31,7], [0,38], [-6,29], [6,29], [-34,-39], [-29,-31], [29,-31], [-30,38]
-      ];
+      const shardCandidatePool = [[9,9], [-11,8], [11,-14], [-13,-14], [0,13], [14,4], [-14,-5], [-30,7], [-40,6], [-28,-7], [-7,-41], [7,-41], [-8,-29], [8,-29], [31,-7], [31,7], [0,38], [-6,29], [6,29], [-34,-39], [-29,-31], [29,-31], [-30,38]];
       function spawnStageShards() {
-        shardList.forEach((s) => scene.remove(s.mesh));
-        shardList.length = 0;
+        shardList.forEach((s) => scene.remove(s.mesh)); shardList.length = 0;
         const pool = shardCandidatePool.slice();
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-        }
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
         const count = Math.min(pool.length, playerState.totalShards);
         for (let i = 0; i < count; i++) {
           const [bx, bz] = pool[i];
           const pos = new THREE.Vector3(bx, 1.3, bz);
           resolveObstacleCollisions(pos, 1.1);
           const mesh = createVoxelBox(0.75, 1.35, 0.75, 0x38bdf8, pos.x, 1.3, pos.z, { emissive: 0x0284c7, emissiveIntensity: 0.9 });
-          scene.add(mesh);
-          shardList.push({ mesh, x: pos.x, z: pos.z, collected: false });
+          scene.add(mesh); shardList.push({ mesh, x: pos.x, z: pos.z, collected: false });
         }
       }
 
@@ -1534,14 +1298,11 @@
       }
 
       function spawnStageEnemies() {
-        enemies.forEach((en) => scene.remove(en.mesh));
-        enemies.length = 0;
-        const stg = playerState.stage;
-        const theme = getCurrentTheme();
+        enemies.forEach((en) => scene.remove(en.mesh)); enemies.length = 0;
+        const stg = playerState.stage, theme = getCurrentTheme();
         const stageScale = 1 + (stg - 1) * 0.45 + Math.max(0, stg - 7) * 0.3;
         const totalGolems = Math.min(enemySpawnPool.length, 9 + (stg - 1) * 2);
-        const maxBosses = Math.min(10, stg);
-        const bossSize = Math.min(2.7, 1.85 + (stg - 1) * 0.085);
+        const maxBosses = Math.min(10, stg), bossSize = Math.min(2.7, 1.85 + (stg - 1) * 0.085);
         let bossesPlaced = 0;
 
         for (let i = 0; i < totalGolems; i++) {
@@ -1552,8 +1313,7 @@
           resolveObstacleCollisions(pos, isBoss ? 1.3 : 0.9);
           const bCol = isBoss ? 0x7f1d1d : theme.golemBodyColor;
           const mesh = createGolemMesh(bCol, isBoss ? 0xfacc15 : theme.golemEyeColor, isBoss, bossSize);
-          mesh.position.copy(pos);
-          scene.add(mesh);
+          mesh.position.copy(pos); scene.add(mesh);
           const hp = Math.round(75 * stageScale * (isBoss ? 2.6 : 1));
           enemies.push({
             mesh, homeX: pos.x, homeZ: pos.z, patrolCenter: sp.patrolCenter, patrolAngle: Math.random() * 6.28,
@@ -1575,13 +1335,11 @@
       let beaconBeam = null;
       function activateSkyBeacon() {
         if (playerState.beaconActive || !arePreBeaconQuestsComplete()) return;
-        playerState.beaconActive = true;
-        playerState.quests.activatedBeacon = true;
+        playerState.beaconActive = true; playerState.quests.activatedBeacon = true;
         AudioEngine.playSfx('upgrade');
         boardingGuidePillar.material.opacity = 0.42;
         beaconBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 80, 16), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.55 }));
-        beaconBeam.position.set(0, 44, -36);
-        scene.add(beaconBeam);
+        beaconBeam.position.set(0, 44, -36); scene.add(beaconBeam);
         gainExp(120); playerState.gold += 150;
         spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr('🌟 ภารกิจครบ 4/4! เดินไปขึ้นยานที่ท่าเรือตะวันออก!', '🌟 4/4 Complete! Walk to East Airship Dock!', '🌟 4/4 完成！请步行前往东方码头登船！'), '#fde047');
         updateHUD(true);
@@ -1599,8 +1357,7 @@
         scene.background.setHex(skyHex); scene.fog.color.setHex(skyHex);
         dynamicGrassMats.forEach((m) => m.color.setHex(theme.grassColor));
         dynamicFoliageMats.forEach((m) => m.color.setHex(theme.foliageColor));
-        applyWeaponEvolutionVisuals();
-        applyArmorSkinVisuals();
+        applyWeaponEvolutionVisuals(); applyArmorSkinVisuals();
       }
 
       function jumpToCampaignStage(targetStageNum) {
@@ -1626,23 +1383,17 @@
         playerState.inCutscene = true;
         airshipBanner.style.display = 'none';
         boardingGuidePillar.material.opacity = 0.0;
-        closeDialogue();
-        AudioEngine.playSfx('airship');
+        closeDialogue(); AudioEngine.playSfx('airship');
 
         const nextStageNum = playerState.stage + 1;
         playerState.maxUnlockedStage = Math.max(playerState.maxUnlockedStage || 1, nextStageNum);
         playerState.highestStage = Math.max(playerState.highestStage || 1, nextStageNum);
         const nextTheme = getStageThemeByNumber(nextStageNum);
 
-        document.getElementById('cutscene-top-text').textContent = tr(
-          `🚢 อัศวินก้าวขึ้นเรือเหาะ ทะยานสู่ด่านที่ ${nextStageNum}...`,
-          `🚢 Knight boarding airship! Soaring to Stage ${nextStageNum}...`,
-          `🚢 骑士登上飞空艇！正飞往第 ${nextStageNum} 关...`
-        );
+        document.getElementById('cutscene-top-text').textContent = tr(`🚢 อัศวินก้าวขึ้นเรือเหาะ ทะยานสู่ด่านที่ ${nextStageNum}...`, `🚢 Knight boarding airship! Soaring to Stage ${nextStageNum}...`, `🚢 骑士登上飞空艇！正飞往第 ${nextStageNum} 关...`);
         document.getElementById('cutscene-bottom-text').textContent = tr(nextTheme.name, nextTheme.nameEn, nextTheme.nameZh);
         cutsceneOverlay.style.display = 'flex';
 
-        // V8: นำตัวละครก้าวขึ้นไปยืนบนดาดฟ้าเรือเหาะ (ผูกเข้าเป็นส่วนหนึ่งของ airshipGroup)
         airshipGroup.add(playerObj);
         playerObj.position.set(43.5, 4.6, 0);
         playerObj.rotation.set(0, Math.PI / 2, 0);
@@ -1650,47 +1401,28 @@
         let flyStep = 0;
         const flyInterval = setInterval(() => {
           flyStep++;
-          airshipGroup.position.x += 1.1;
-          airshipGroup.position.y += 0.45;
+          airshipGroup.position.x += 1.1; airshipGroup.position.y += 0.45;
           const u = playerObj.userData;
-          if (u && u.armR) {
-            u.armR.rotation.x = -1.3 + Math.sin(flyStep * 0.4) * 0.35;
-          }
+          if (u && u.armR) u.armR.rotation.x = -1.3 + Math.sin(flyStep * 0.4) * 0.35;
           if (flyStep === 25) {
             playerState.stage = nextStageNum;
-            playerState.shards = 0;
-            playerState.totalShards = Math.min(14, 5 + Math.floor((playerState.stage - 1) * 0.75));
-            playerState.golemsDefeated = 0;
-            playerState.golemGoal = 2 + playerState.stage;
+            playerState.shards = 0; playerState.totalShards = Math.min(14, 5 + Math.floor((playerState.stage - 1) * 0.75));
+            playerState.golemsDefeated = 0; playerState.golemGoal = 2 + playerState.stage;
             playerState.beaconActive = false;
             playerState.quests = { talkedEldrin: false, collectedShards: false, defeatedGolems: false, activatedBeacon: false };
             if (beaconBeam) { scene.remove(beaconBeam); beaconBeam = null; }
-            applyStageVisuals();
-            spawnStageShards();
-            spawnRandomArmorPickups(3);
-            spawnStageEnemies();
+            applyStageVisuals(); spawnStageShards(); spawnRandomArmorPickups(3); spawnStageEnemies();
           }
           if (flyStep >= 46) {
             clearInterval(flyInterval);
             scene.add(playerObj);
             airshipGroup.position.set(0, 0, 0);
-            playerObj.position.set(0, 1.5, 6);
-            playerObj.rotation.set(0, 0, 0);
-            playerVelY = 0;
-            playerState.hp = playerState.maxHp;
-            playerState.mp = playerState.maxMp;
-            playerState.inCutscene = false;
-            cutsceneOverlay.style.display = 'none';
-            hasExplicitSaveSession = true;
-            gainExp(150);
-            playerState.gold += 200;
-            updateHUD(true);
-            AudioEngine.playSfx('upgrade');
-            spawnFloatingText(
-              playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)),
-              tr(`🚢 ยินดีต้อนรับสู่นครเวหาแห่งใหม่! [ด่าน ${nextStageNum}]`, `🚢 Welcome to New Sky Citadel! [Stage ${nextStageNum}]`, `🚢 欢迎抵达全新天空城！[第${nextStageNum}关]`),
-              '#fde047'
-            );
+            playerObj.position.set(0, 1.5, 6); playerObj.rotation.set(0, 0, 0); playerVelY = 0;
+            playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp;
+            playerState.inCutscene = false; cutsceneOverlay.style.display = 'none';
+            hasExplicitSaveSession = true; gainExp(150); playerState.gold += 200;
+            updateHUD(true); AudioEngine.playSfx('upgrade');
+            spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr(`🚢 ยินดีต้อนรับสู่นครเวหาแห่งใหม่! [ด่าน ${nextStageNum}]`, `🚢 Welcome to New Sky Citadel! [Stage ${nextStageNum}]`, `🚢 欢迎抵达全新天空城！[第${nextStageNum}关]`), '#fde047');
           }
         }, 45);
       }
@@ -1710,8 +1442,7 @@
 
       let hasExplicitSaveSession = false;
       function updateHUD(autoSave = false) {
-        const theme = getCurrentTheme();
-        const evo = getWeaponEvolution(playerState.weaponLevel);
+        const theme = getCurrentTheme(), evo = getWeaponEvolution(playerState.weaponLevel);
         document.getElementById('stage-badge').textContent = tr(`[ด่าน ${playerState.stage}]`, `[Stage ${playerState.stage}]`, `[第${playerState.stage}关]`);
         document.getElementById('quest-stage-title').textContent = '📜 ' + tr(theme.shortTitle, theme.shortTitleEn, theme.shortTitleZh);
         document.getElementById('hero-title-text').textContent = playerState.activeArmor
@@ -1719,8 +1450,7 @@
           : tr('นักสำรวจเวหา (Sky Walker)', 'Sky Walker (Aether Knight)', '苍穹漫步者 (天空骑士)');
         document.getElementById('hero-lvl-badge').textContent = 'Lv.' + playerState.level;
         const wSub = document.getElementById('hero-weapon-name');
-        wSub.textContent = tr(evo.nameTh, evo.nameEn, evo.nameZh);
-        wSub.style.color = evo.hexStr;
+        wSub.textContent = tr(evo.nameTh, evo.nameEn, evo.nameZh); wSub.style.color = evo.hexStr;
 
         document.getElementById('lbl-atk').textContent = tr('โจมตี', 'ATK', '攻击');
         document.getElementById('lbl-def').textContent = tr('ป้องกัน', 'DEF', '防御');
@@ -1744,9 +1474,7 @@
           armorPill.style.display = 'inline-flex';
           const sName = tr(playerState.activeArmor.nameTh, playerState.activeArmor.nameEn, playerState.activeArmor.nameZh);
           document.getElementById('armor-timer-text').textContent = `${sName}: ${Math.ceil(playerState.armorTimer)}s`;
-        } else {
-          armorPill.style.display = 'none';
-        }
+        } else armorPill.style.display = 'none';
 
         document.getElementById('hp-bar').style.width = Math.max(0, Math.min(100, (playerState.hp / playerState.maxHp) * 100)) + '%';
         document.getElementById('mp-bar').style.width = Math.max(0, Math.min(100, (playerState.mp / playerState.maxMp) * 100)) + '%';
@@ -1776,19 +1504,16 @@
           bBtn.textContent = tr('🚢 ขึ้นเรือเหาะไปเมืองใหม่', '🚢 Board Airship to Next Stage', '🚢 搭乘飞空艇前往下一关');
           document.getElementById('airship-banner-title').textContent = atDock
             ? tr(`🚢 ถึงฐานขึ้นยานแล้ว! พร้อมไปด่านที่ ${playerState.stage + 1}!`, `🚢 At Airship Dock! Ready for Stage ${playerState.stage + 1}!`, `🚢 已抵达登船台！准备前往第 ${playerState.stage + 1} 关！`)
-            : tr(`🎉 ภารกิจครบ 4/4! เดินไปที่ "ท่าเรือเหาะตะวันออก" เพื่อขึ้นยาน!`, `🎉 4/4 Quests Done! Walk to East Airship Dock!`, `🎉 4/4 任务完成！请步行前往东方码头登船！`);
+            : tr('🎉 ภารกิจครบ 4/4! เดินไปที่ "ท่าเรือเหาะตะวันออก" เพื่อขึ้นยาน!', '🎉 4/4 Quests Done! Walk to East Airship Dock!', '🎉 4/4 任务完成！请步行前往东方码头登船！');
           document.getElementById('airship-banner-sub').textContent = tr('เดินตามเส้นประสีเขียวบนเรดาร์มินิแมปไปยังท่าเรือตะวันออก', 'Follow the green radar line on the minimap to the East Dock', '跟随小地图绿色引导线前往东方码头');
-        } else {
-          airshipBanner.style.display = 'none';
-        }
+        } else airshipBanner.style.display = 'none';
         if (autoSave && hasExplicitSaveSession) saveGameToStorage(false);
       }
 
       function gainExp(amount) {
         playerState.exp += amount;
         while (playerState.exp >= playerState.nextExp) {
-          playerState.exp -= playerState.nextExp;
-          playerState.level += 1;
+          playerState.exp -= playerState.nextExp; playerState.level += 1;
           playerState.nextExp = Math.floor(playerState.nextExp * 1.35);
           playerState.maxHp += 25; playerState.hp = playerState.maxHp;
           playerState.maxMp += 10; playerState.mp = playerState.maxMp;
@@ -1807,8 +1532,7 @@
         div.className = 'float-text';
         div.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
         div.style.top = ((-(v.y * 0.5) + 0.5) * window.innerHeight) + 'px';
-        div.style.color = color;
-        div.textContent = text;
+        div.style.color = color; div.textContent = text;
         floatingContainer.appendChild(div);
         setTimeout(() => div.remove(), 1100);
       }
@@ -1821,35 +1545,23 @@
           y8Sdk.showAd({
             type: "reward",
             name: "extra-life",
-            beforeAd: () => {
-              AudioEngine.setMutedForAd(true);
-            },
-            afterAd: () => {
-              AudioEngine.setMutedForAd(false);
-            },
+            beforeAd: () => { AudioEngine.setMutedForAd(true); },
+            afterAd: () => { AudioEngine.setMutedForAd(false); },
             beforeReward: (showAdFn) => showAdFn(),
-            adDismissed: () => {
-              AudioEngine.setMutedForAd(false);
-            },
+            adDismissed: () => { AudioEngine.setMutedForAd(false); },
             adViewed: () => {
-              revived = true;
-              AudioEngine.setMutedForAd(false);
+              revived = true; AudioEngine.setMutedForAd(false);
               respawnPlayerAtSanctuary(true);
             },
             adBreakDone: (info) => {
               AudioEngine.setMutedForAd(false);
-              if (!revived && info && info.breakStatus && info.breakStatus !== 'viewed' && info.breakStatus !== 'dismissed') {
-                respawnPlayerAtSanctuary(true);
-              }
+              if (!revived && info && info.breakStatus && info.breakStatus !== 'viewed' && info.breakStatus !== 'dismissed') respawnPlayerAtSanctuary(true);
             }
-          }).catch((e) => {
-            console.warn("Y8 Revive Ad fallback:", e);
+          }).catch(() => {
             AudioEngine.setMutedForAd(false);
             respawnPlayerAtSanctuary(true);
           });
-        } else {
-          respawnPlayerAtSanctuary(true);
-        }
+        } else respawnPlayerAtSanctuary(true);
       }
 
       document.getElementById('btn-free-revive').addEventListener('click', claimFreeAdRevive);
@@ -1861,51 +1573,29 @@
       document.getElementById('btn-bonus-gold').addEventListener('click', claimBonusGoldReward);
 
       const lbModal = document.getElementById('leaderboard-modal');
-      document.getElementById('btn-leaderboard').addEventListener('click', () => {
-        renderLeaderboardModal();
-        lbModal.style.display = 'flex';
-      });
+      document.getElementById('btn-leaderboard').addEventListener('click', () => { renderLeaderboardModal(); lbModal.style.display = 'flex'; });
       document.getElementById('btn-close-lb').addEventListener('click', () => { lbModal.style.display = 'none'; });
-      document.getElementById('btn-save-lb-name').addEventListener('click', () => {
-        savePlayerToLeaderboard();
-        AudioEngine.playSfx('upgrade');
-        renderLeaderboardModal();
-      });
+      document.getElementById('btn-save-lb-name').addEventListener('click', () => { savePlayerToLeaderboard(); AudioEngine.playSfx('upgrade'); renderLeaderboardModal(); });
 
       const worldMapModal = document.getElementById('world-map-modal');
       const stageGridList = document.getElementById('stage-grid-list');
       function renderWorldMapModal() {
-        document.getElementById('wmap-title').textContent = tr(
-          '🗺️ แผนที่แคมเปญ & โหมดไร้ขีดจำกัด (Stage 1 - ∞)',
-          '🗺️ Campaign & Endless Sky Worlds Map (Stage 1 - ∞)',
-          '🗺️ 战役与无尽天空世界地图 (第1关 - ∞)'
-        );
-        document.getElementById('wmap-sub').textContent = tr(
-          'เมื่อผ่านครบ 7 ด่านแล้ว ลุยต่อด่าน 8, 9, 10... เปลี่ยนผังเมืองทุก 7 ด่าน จนกว่าจะพ่ายแพ้!',
-          'After Stage 7, continue into Stages 8, 9, 10+ with evolving city layouts every 7 stages!',
-          '通关第 7 关后继续挑战第 8、9、10... 无尽关卡！每 7 关切换全新城市布局，直至战败！'
-        );
+        document.getElementById('wmap-title').textContent = tr('🗺️ แผนที่แคมเปญ & โหมดไร้ขีดจำกัด (Stage 1 - ∞)', '🗺️ Campaign & Endless Sky Worlds Map (Stage 1 - ∞)', '🗺️ 战役与无尽天空世界地图 (第1关 - ∞)');
+        document.getElementById('wmap-sub').textContent = tr('เมื่อผ่านครบ 7 ด่านแล้ว ลุยต่อด่าน 8, 9, 10... เปลี่ยนผังเมืองทุก 7 ด่าน จนกว่าจะพ่ายแพ้!', 'After Stage 7, continue into Stages 8, 9, 10+ with evolving city layouts every 7 stages!', '通关第 7 关后继续挑战第 8、9、10... 无尽关卡！每 7 关切换全新城市布局，直至战败！');
         document.getElementById('btn-close-wmap').textContent = tr('✕ ปิดแผนที่', '✕ Close Map', '✕ 关闭地图');
         const maxAllowed = playerState.maxUnlockedStage || 1;
         const maxShow = Math.max(7, maxAllowed + 1, playerState.stage + 1);
         stageGridList.innerHTML = '';
         for (let sNum = 1; sNum <= maxShow; sNum++) {
-          const st = getStageThemeByNumber(sNum);
-          const isUnlocked = st.stage <= maxAllowed;
+          const st = getStageThemeByNumber(sNum), isUnlocked = st.stage <= maxAllowed;
           const stageBadgeLbl = tr(`ด่านที่ ${st.stage}`, `STAGE ${st.stage}`, `第 ${st.stage} 关`);
-          const statusLbl = st.stage === playerState.stage
-            ? tr('📍 ด่านปัจจุบัน', '📍 CURRENT', '📍 当前关卡')
-            : isUnlocked
-            ? tr('✅ ปลดล็อกแล้ว', '✅ UNLOCKED', '✅ 已解锁')
-            : tr('🔒 ล็อกอยู่', '🔒 LOCKED', '🔒 未解锁');
+          const statusLbl = st.stage === playerState.stage ? tr('📍 ด่านปัจจุบัน', '📍 CURRENT', '📍 当前关卡') : isUnlocked ? tr('✅ ปลดล็อกแล้ว', '✅ UNLOCKED', '✅ 已解锁') : tr('🔒 ล็อกอยู่', '🔒 LOCKED', '🔒 未解锁');
           const card = document.createElement('div');
           card.className = 'stage-card' + (st.stage === playerState.stage ? ' active' : '');
           card.innerHTML = `<div class="stage-card-top"><span>${stageBadgeLbl}</span><span>${statusLbl}</span></div><div class="stage-card-name">${tr(st.name, st.nameEn, st.nameZh)}</div><div class="stage-card-desc">${tr(st.desc, st.descEn, st.descZh)}</div><div class="stage-card-boss">${tr(st.bossTitle, st.bossTitleEn, st.bossTitleZh)}</div>`;
           const btn = document.createElement('button');
           btn.type = 'button'; btn.className = 'btn-warp-stage';
-          btn.textContent = isUnlocked
-            ? tr(`🚢 ไปด่านที่ ${st.stage}`, `🚢 Go to Stage ${st.stage}`, `🚢 前往第 ${st.stage} 关`)
-            : tr(`🔒 ต้องผ่านด่าน ${st.stage - 1} ก่อน`, `🔒 Clear Stage ${st.stage - 1} First`, `🔒 需先通关第 ${st.stage - 1} 关`);
+          btn.textContent = isUnlocked ? tr(`🚢 ไปด่านที่ ${st.stage}`, `🚢 Go to Stage ${st.stage}`, `🚢 前往第 ${st.stage} 关`) : tr(`🔒 ต้องผ่านด่าน ${st.stage - 1} ก่อน`, `🔒 Clear Stage ${st.stage - 1} First`, `🔒 需先通关第 ${st.stage - 1} 关`);
           btn.addEventListener('click', () => jumpToCampaignStage(st.stage));
           card.appendChild(btn); stageGridList.appendChild(card);
         }
@@ -1917,8 +1607,7 @@
       const introTourBar = document.getElementById('intro-tour-bar');
       const introFlyover = { active: true, angle: 0.4, startingSweep: false, sweepTime: 0, sweepDuration: 5.2 };
       function launchStartGameFlyover() {
-        AudioEngine.unlockOnFirstGesture();
-        AudioEngine.playSfx('airship');
+        AudioEngine.unlockOnFirstGesture(); AudioEngine.playSfx('airship');
         introFlyover.active = true; introFlyover.startingSweep = true; introFlyover.sweepTime = 0;
         introOverlay.style.display = 'none'; introTourBar.style.display = 'flex';
       }
@@ -1975,16 +1664,12 @@
         const px = playerObj.position.x, pz = playerObj.position.z;
         let matched = skyZones[0];
         for (let i = 0; i < skyZones.length; i++) {
-          if (Math.hypot(px - skyZones[i].x, pz - skyZones[i].z) <= skyZones[i].radius) {
-            matched = skyZones[i];
-            break;
-          }
+          if (Math.hypot(px - skyZones[i].x, pz - skyZones[i].z) <= skyZones[i].radius) { matched = skyZones[i]; break; }
         }
         document.getElementById('zone-name').textContent = tr(matched.name, matched.nameEn, matched.nameZh);
       }
 
-      const particles = [];
-      const shockwaves = [];
+      const particles = [], shockwaves = [];
       const sharedRingGeo = new THREE.RingGeometry(0.45, 0.85, 24);
       let screenShakeTimer = 0, screenShakeIntensity = 0;
 
@@ -1998,8 +1683,7 @@
         ring.rotation.x = Math.PI / 2;
         ring.position.set(pos.x, Math.max(0.18, pos.y + 0.2), pos.z);
         ring.userData = { age: 0, duration, maxScale };
-        scene.add(ring);
-        shockwaves.push(ring);
+        scene.add(ring); shockwaves.push(ring);
       }
       function spawnVoxelBurst(pos, color, count = 10, scaleSize = 0.28, speedMult = 1.0) {
         for (let i = 0; i < count; i++) {
@@ -2028,11 +1712,7 @@
           `${lastDeathReason.en} [🏆 Best: Stage ${bestStage}] (Lost ${lostGold}G). Tap the Gold Button for Free Revive + 100% Gold Refund + 100G Bonus!`,
           `${lastDeathReason.zh} [🏆 最高纪录：第 ${bestStage} 关]（损失 ${lostGold} 金币）。点击金色按钮即可“免费复活 + 100% 返还金币 + 100 金币奖励”！`
         );
-        document.getElementById('btn-free-revive').textContent = tr(
-          '🎁 ชุบชีวิตฟรี + คืนทอง 100% + โบนัส 100G',
-          '🎁 Free Revive + 100% Gold Refund + 100G',
-          '🎁 免费复活 + 100% 返还金币 + 100金币奖励'
-        );
+        document.getElementById('btn-free-revive').textContent = tr('🎁 ชุบชีวิตฟรี + คืนทอง 100% + โบนัส 100G', '🎁 Free Revive + 100% Gold Refund + 100G', '🎁 免费复活 + 100% 返还金币 + 100金币奖励');
         document.getElementById('btn-respawn-now').textContent = isSkyFall
           ? tr('✨ ดึงหัวออกจากเมฆ & ชุบชีวิต', '✨ Pop Out of Cloud & Respawn', '✨ 从云朵拔出并在广场复活')
           : tr('✨ ชุบชีวิตที่จัตุรัสเวหา', '✨ Respawn at Sky Plaza', '✨ 在中央天空广场复活');
@@ -2045,22 +1725,14 @@
         closeDialogue();
         document.getElementById('death-icon-normal').style.display = isSkyFall ? 'none' : 'block';
         document.getElementById('death-funny-scene').style.display = isSkyFall ? 'block' : 'none';
-        if (isSkyFall) {
-          AudioEngine.playSfx('fall_boing');
-          playerObj.position.set(0, 2.2, 6); playerObj.rotation.x = Math.PI;
-        } else {
-          AudioEngine.playSfx('hit');
-          playerObj.rotation.x = -Math.PI / 2;
-        }
+        if (isSkyFall) { AudioEngine.playSfx('fall_boing'); playerObj.position.set(0, 2.2, 6); playerObj.rotation.x = Math.PI; }
+        else { AudioEngine.playSfx('hit'); playerObj.rotation.x = -Math.PI / 2; }
         const lostGold = Math.floor(playerState.gold * 0.15);
-        playerState.lastLostGold = lostGold;
-        playerState.gold = Math.max(0, playerState.gold - lostGold);
-        const bestStage = Math.max(playerState.stage, playerState.highestStage || 1);
-        playerState.highestStage = bestStage;
+        playerState.lastLostGold = lostGold; playerState.gold = Math.max(0, playerState.gold - lostGold);
+        playerState.highestStage = Math.max(playerState.stage, playerState.highestStage || 1);
         savePlayerToLeaderboard();
         lastDeathReason = { th: reasonTh, en: reasonEn, zh: reasonZh, isSkyFall };
-        updateHUD(false);
-        renderDeathOverlayText();
+        updateHUD(false); renderDeathOverlayText();
         deathOverlay.style.display = 'flex';
       }
 
@@ -2075,54 +1747,27 @@
         playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp;
         if (isFreeBonusRevive) {
           playerState.gold += (playerState.lastLostGold || 0) + 100;
-          playerState.potions += 1;
-          playerState.lastLostGold = 0;
+          playerState.potions += 1; playerState.lastLostGold = 0;
         }
         playerObj.position.set(0, 1.5, 6); playerVelY = 0;
         AudioEngine.playSfx('upgrade');
         spawnVoxelBurst(playerObj.position.clone(), isFreeBonusRevive ? 0xfde047 : 0x38bdf8, 20);
-        spawnFloatingText(
-          playerObj.position.clone().add(new THREE.Vector3(0, 3.0, 0)),
-          isFreeBonusRevive
-            ? tr('🎁 ชุบชีวิตฟรี + คืนทอง 100% & โบนัส +100G!', '🎁 Free Revive + Full Gold Refund & +100G!', '🎁 免费复活 + 全额返还金币 & +100G！')
-            : tr('✨ ชุบชีวิตสำเร็จ!', '✨ Respawned!', '✨ 复活成功！'),
-          '#fde047'
-        );
+        spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.0, 0)), isFreeBonusRevive ? tr('🎁 ชุบชีวิตฟรี + คืนทอง 100% & โบนัส +100G!', '🎁 Free Revive + Full Gold Refund & +100G!', '🎁 免费复活 + 全额返还金币 & +100G！') : tr('✨ ชุบชีวิตสำเร็จ!', '✨ Respawned!', '✨ 复活成功！'), '#fde047');
         updateHUD(true);
       }
 
       function applyLanguageUI() {
         document.documentElement.lang = currentLang;
-        document.title = tr(
-          'Aetheris: Voxel Sky City RPG — ผจญภัยในเมืองลอยฟ้า',
-          'Aetheris: Voxel Sky City RPG — 3D Sky Adventure',
-          '艾瑟瑞斯：体素天空之城 RPG (Aetheris: Voxel Sky City)'
-        );
-        document.getElementById('intro-top-pill').textContent = tr(
-          '🎬 กำลังบินชมรอบมหานครลอยฟ้า 360° (3D Sky City Showcase)',
-          '🎬 360° Sky Metropolis Flyover Showcase',
-          '🎬 360° 浮空天空之城全景巡航展示'
-        );
-        document.getElementById('intro-poi-badge').textContent = tr(
-          '📍 จุดชมวิว: จัตุรัสกลางเวหา (Central Sky Plaza)',
-          '📍 Viewpoint: Central Sky Plaza',
-          '📍 观景点：中央天空广场 (Central Sky Plaza)'
-        );
+        document.title = tr('Aetheris: Voxel Sky City RPG — ผจญภัยในเมืองลอยฟ้า', 'Aetheris: Voxel Sky City RPG — 3D Sky Adventure', '艾瑟瑞斯：体素天空之城 RPG (Aetheris: Voxel Sky City)');
+        document.getElementById('intro-top-pill').textContent = tr('🎬 กำลังบินชมรอบมหานครลอยฟ้า 360° (3D Sky City Showcase)', '🎬 360° Sky Metropolis Flyover Showcase', '🎬 360° 浮空天空之城全景巡航展示');
+        document.getElementById('intro-poi-badge').textContent = tr('📍 จุดชมวิว: จัตุรัสกลางเวหา (Central Sky Plaza)', '📍 Viewpoint: Central Sky Plaza', '📍 观景点：中央天空广场 (Central Sky Plaza)');
         document.getElementById('intro-game-logo').textContent = tr('AETHERIS: VOXEL SKY CITY', 'AETHERIS: VOXEL SKY CITY', '艾瑟瑞斯：体素天空之城');
-        document.getElementById('intro-game-sub').textContent = tr(
-          'ผจญภัยแนว Action RPG 3 มิติเหนือหมู่เกาะลอยฟ้าทั้ง 8 โซน ตามหาชุดเกราะอัศวินเวลาจำกัด ตีบวกดาบเปลี่ยนสี และชิงอันดับบน Leaderboard!',
-          '3D Action RPG across 8 sky islands! Hunt 45s Time-Limited Armor Skins, upgrade evolving blades, and climb the Leaderboard!',
-          '在 8 座 3D 体素浮空岛展开动作 RPG 冒险！寻找 45 秒限时传奇神甲，强化变色圣剑，冲击苍穹骑士排行榜！'
-        );
+        document.getElementById('intro-game-sub').textContent = tr('ผจญภัยแนว Action RPG 3 มิติเหนือหมู่เกาะลอยฟ้าทั้ง 8 โซน ตามหาชุดเกราะอัศวินเวลาจำกัด ตีบวกดาบเปลี่ยนสี และชิงอันดับบน Leaderboard!', '3D Action RPG across 8 sky islands! Hunt 45s Time-Limited Armor Skins, upgrade evolving blades, and climb the Leaderboard!', '在 8 座 3D 体素浮空岛展开动作 RPG 冒险！寻找 45 秒限时传奇神甲，强化变色圣剑，冲击苍穹骑士排行榜！');
         document.getElementById('btn-start-game').textContent = tr('⚔️ เริ่มผจญภัยใหม่ Lv.1 (New Game)', '⚔️ Start New Game Lv.1', '⚔️ 开始新游戏 Lv.1');
         document.getElementById('btn-intro-load').textContent = tr('📂 โหลดเซฟเดิม (Load Save)', '📂 Load Saved Game', '📂 读取存档');
         document.getElementById('btn-watch-flyover').textContent = tr('🎥 ซ่อนหน้าต่างเพื่อชมวิวรอบเมือง', '🎥 Watch Fullscreen City Tour', '🎥 隐藏窗口全屏观赏天空城');
         document.getElementById('btn-intro-lang').textContent = tr('🌐 ภาษา: ไทย (TH / EN / 中文)', '🌐 Language: EN (TH / EN / 中文)', '🌐 语言: 中文 (切换 ไทย / EN)');
-        document.getElementById('intro-bottom-hint').textContent = tr(
-          '💡 รองรับเสียง iPhone/iPad เต็มรูปแบบ (แม้เปิดปุ่ม Silent ข้างเครื่อง) และปิดเสียงอัตโนมัติเมื่อสลับแอป',
-          '💡 Full iPhone/iPad loud audio support (even with Silent switch on) & auto-mute when switching apps',
-          '💡 全面支持 iPhone/iPad 高音质外放（即使开启静音键），切换后台或关闭游戏时自动静音'
-        );
+        document.getElementById('intro-bottom-hint').textContent = tr('💡 รองรับเสียง iPhone/iPad เต็มรูปแบบ (แม้เปิดปุ่ม Silent ข้างเครื่อง) และปิดเสียงอัตโนมัติเมื่อสลับแอป', '💡 Full iPhone/iPad loud audio support (even with Silent switch on) & auto-mute when switching apps', '💡 全面支持 iPhone/iPad 高音质外放（即使开启静音键），切换后台或关闭游戏时自动静音');
         document.getElementById('tour-poi-live').textContent = tr('🎥 กำลังบินชมเมืองลอยฟ้า...', '🎥 Flying over the Sky Metropolis...', '🎥 正在巡航观赏浮空天空之城...');
         document.getElementById('btn-exit-tour').textContent = tr('⏩ ข้ามฉากบินโชว์ (Play Now)', '⏩ Skip Flyover (Play Now)', '⏩ 跳过巡航动画（立即开始）');
         document.getElementById('btn-lang-toggle').textContent = tr('🌐 ภาษา: ไทย', '🌐 Lang: EN', '🌐 语言: 中文');
@@ -2148,8 +1793,7 @@
           '<div><kbd>WASD</kbd> Move &nbsp; <kbd>J</kbd> Slash &nbsp; <kbd>K</kbd> Skill</div><div><kbd>Space</kbd> Jump &nbsp; <kbd>E</kbd> Interact</div>',
           '<div><kbd>WASD</kbd> 移动 &nbsp; <kbd>J</kbd> 挥剑 &nbsp; <kbd>K</kbd> 技能</div><div><kbd>Space</kbd> 跳跃 &nbsp; <kbd>E</kbd> 对话/互动</div>'
         );
-        updateCurrentZoneBanner();
-        renderDeathOverlayText();
+        updateCurrentZoneBanner(); renderDeathOverlayText();
         if (worldMapModal.style.display === 'flex') renderWorldMapModal();
         if (lbModal.style.display === 'flex') renderLeaderboardModal();
         if (activeNpc) openDialogue(activeNpc);
@@ -2162,10 +1806,7 @@
         applyLanguageUI();
       });
 
-      let attackAnimTimer = 0;
-      let attackAnimDuration = 0.34;
-      let slashComboStep = 0;
-      let isHoldingAttackBtn = false;
+      let attackAnimTimer = 0, attackAnimDuration = 0.34, slashComboStep = 0, isHoldingAttackBtn = false;
 
       function performSwordSlash() {
         if (playerState.inCutscene || playerState.isDead) return;
@@ -2173,40 +1814,29 @@
         AudioEngine.unlockOnFirstGesture();
         if (attackAnimTimer > 0.08) return;
         slashComboStep = (slashComboStep + 1) % 2;
-        attackAnimDuration = 0.32;
-        attackAnimTimer = attackAnimDuration;
-        swordSlashMesh.material.opacity = 0.9;
-        AudioEngine.playSfx('slash');
-        const evo = getWeaponEvolution(playerState.weaponLevel);
-        const effAtk = getEffectiveAtk();
+        attackAnimDuration = 0.32; attackAnimTimer = attackAnimDuration;
+        swordSlashMesh.material.opacity = 0.9; AudioEngine.playSfx('slash');
+        const evo = getWeaponEvolution(playerState.weaponLevel), effAtk = getEffectiveAtk();
         const targetGolem = findNearestAliveEnemy(8.2);
         if (targetGolem) {
-          const tdx = targetGolem.mesh.position.x - playerObj.position.x;
-          const tdz = targetGolem.mesh.position.z - playerObj.position.z;
+          const tdx = targetGolem.mesh.position.x - playerObj.position.x, tdz = targetGolem.mesh.position.z - playerObj.position.z;
           const tDist = Math.hypot(tdx, tdz) || 1;
           playerObj.rotation.y = Math.atan2(tdx, tdz);
           if (tDist > 2.3) {
             const step = Math.min(0.65, tDist - 2.1);
-            playerObj.position.x += (tdx / tDist) * step;
-            playerObj.position.z += (tdz / tDist) * step;
-            resolveObstacleCollisions(playerObj.position, 0.72);
-            resolveCharacterAndGolemCollisions();
+            playerObj.position.x += (tdx / tDist) * step; playerObj.position.z += (tdz / tDist) * step;
+            resolveObstacleCollisions(playerObj.position, 0.72); resolveCharacterAndGolemCollisions();
           }
         }
         let hitAny = false;
         enemies.forEach((en) => {
           if (en.dead) return;
           const dist2D = Math.hypot(playerObj.position.x - en.mesh.position.x, playerObj.position.z - en.mesh.position.z);
-          const strikeRange = en.isBoss ? 7.8 : 6.2;
-          if (dist2D <= strikeRange) {
-            hitAny = true;
-            damageEnemy(en, Math.floor(effAtk * (1.05 + Math.random() * 0.25)));
-          }
+          if (dist2D <= (en.isBoss ? 7.8 : 6.2)) { hitAny = true; damageEnemy(en, Math.floor(effAtk * (1.05 + Math.random() * 0.25))); }
         });
         if (!hitAny) {
           const slashPos = playerObj.position.clone().add(new THREE.Vector3(Math.sin(playerObj.rotation.y) * 1.9, 0.4, Math.cos(playerObj.rotation.y) * 1.9));
-          spawnVoxelBurst(slashPos, evo.color, 6, 0.24, 0.9);
-          spawnShockwaveRing(slashPos, evo.color, 2.2, 0.25);
+          spawnVoxelBurst(slashPos, evo.color, 6, 0.24, 0.9); spawnShockwaveRing(slashPos, evo.color, 2.2, 0.25);
         }
       }
 
@@ -2219,13 +1849,9 @@
           spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 2.8, 0)), tr('MP ไม่พอ! (ใช้ 15 MP)', 'Need 15 MP!', 'MP 不足 (需15 MP)'), '#60a5fa');
           return;
         }
-        playerState.mp -= 15;
-        slashComboStep = 1;
-        attackAnimDuration = 0.42;
-        attackAnimTimer = attackAnimDuration;
+        playerState.mp -= 15; slashComboStep = 1; attackAnimDuration = 0.42; attackAnimTimer = attackAnimDuration;
         AudioEngine.playSfx('skill');
-        const evo = getWeaponEvolution(playerState.weaponLevel);
-        const effAtk = getEffectiveAtk();
+        const evo = getWeaponEvolution(playerState.weaponLevel), effAtk = getEffectiveAtk();
         spawnVoxelBurst(playerObj.position, evo.color, 20, 0.32, 1.25);
         spawnShockwaveRing(playerObj.position, 0xa855f7, 7.2, 0.45);
         spawnShockwaveRing(playerObj.position, evo.color, 5.5, 0.35);
@@ -2233,49 +1859,34 @@
         enemies.forEach((en) => {
           if (en.dead) return;
           const dist2D = Math.hypot(playerObj.position.x - en.mesh.position.x, playerObj.position.z - en.mesh.position.z);
-          if (dist2D <= (en.isBoss ? 9.2 : 7.8)) {
-            damageEnemy(en, Math.floor(effAtk * 1.95));
-          }
+          if (dist2D <= (en.isBoss ? 9.2 : 7.8)) damageEnemy(en, Math.floor(effAtk * 1.95));
         });
         updateHUD(false);
       }
 
       function damageEnemy(en, dmg) {
-        en.hp = Math.max(0, en.hp - dmg);
-        AudioEngine.playSfx('hit');
-        const evo = getWeaponEvolution(playerState.weaponLevel);
-        const u = en.mesh.userData;
+        en.hp = Math.max(0, en.hp - dmg); AudioEngine.playSfx('hit');
+        const evo = getWeaponEvolution(playerState.weaponLevel), u = en.mesh.userData;
         if (u && u.hpFill) {
           const hpRatio = Math.max(0.001, en.hp / en.maxHp);
-          u.hpFill.scale.x = 1.58 * hpRatio;
-          u.hpFill.position.x = -0.79 * (1 - hpRatio);
+          u.hpFill.scale.x = 1.58 * hpRatio; u.hpFill.position.x = -0.79 * (1 - hpRatio);
         }
         en.hitFlashTimer = 0.16;
-        if (u && u.bodyMat) {
-          u.bodyMat.color.setHex(0xffffff);
-          u.bodyMat.emissive.setHex(0xf97316);
-          u.bodyMat.emissiveIntensity = 0.85;
-        }
+        if (u && u.bodyMat) { u.bodyMat.color.setHex(0xffffff); u.bodyMat.emissive.setHex(0xf97316); u.bodyMat.emissiveIntensity = 0.85; }
         en.mesh.rotation.x = -0.32;
         spawnShockwaveRing(en.mesh.position, evo.color, en.isBoss ? 4.5 : 3.2, 0.32);
         spawnVoxelBurst(en.mesh.position, 0xef4444, 8, 0.28, 1.1);
         spawnVoxelBurst(en.mesh.position, evo.color, 6, 0.24, 1.15);
         triggerScreenShake(en.isBoss ? 0.26 : 0.16, 0.14);
 
-        const kdx = en.mesh.position.x - playerObj.position.x;
-        const kdz = en.mesh.position.z - playerObj.position.z;
-        const kLen = Math.hypot(kdx, kdz) || 1;
-        const knockDist = en.isBoss ? 0.24 : 0.62;
-        en.mesh.position.x += (kdx / kLen) * knockDist;
-        en.mesh.position.z += (kdz / kLen) * knockDist;
+        const kdx = en.mesh.position.x - playerObj.position.x, kdz = en.mesh.position.z - playerObj.position.z;
+        const kLen = Math.hypot(kdx, kdz) || 1, knockDist = en.isBoss ? 0.24 : 0.62;
+        en.mesh.position.x += (kdx / kLen) * knockDist; en.mesh.position.z += (kdz / kLen) * knockDist;
         resolveObstacleCollisions(en.mesh.position, en.isBoss ? 1.25 : 0.85);
 
         if (en.hp <= 0) {
-          en.dead = true;
-          en.respawnTimer = en.isBoss ? 16 : 10;
-          en.mesh.visible = false;
-          en.mesh.rotation.x = 0;
-          AudioEngine.playSfx('kill');
+          en.dead = true; en.respawnTimer = en.isBoss ? 16 : 10;
+          en.mesh.visible = false; en.mesh.rotation.x = 0; AudioEngine.playSfx('kill');
           const burstScale = en.isBoss ? 0.46 : 0.34;
           spawnVoxelBurst(en.mesh.position, en.origBodyCol || 0x475569, en.isBoss ? 24 : 15, burstScale, 1.45);
           spawnVoxelBurst(en.mesh.position, 0xfacc15, en.isBoss ? 18 : 10, burstScale * 0.9, 1.55);
@@ -2286,30 +1897,20 @@
 
           const goldGain = (en.isBoss ? 110 : 35) + playerState.stage * 15;
           const expGain = (en.isBoss ? 120 : 45) + playerState.stage * 15;
-          playerState.gold += goldGain;
-          playerState.golemsDefeated += 1;
+          playerState.gold += goldGain; playerState.golemsDefeated += 1;
           playerState.totalKillsAllTime = (playerState.totalKillsAllTime || 0) + 1;
           if (playerState.golemsDefeated >= playerState.golemGoal) playerState.quests.defeatedGolems = true;
-          spawnFloatingText(
-            en.mesh.position.clone().add(new THREE.Vector3(0, 3.9, 0)),
-            `💥 ${tr('ทำลายโกเลม!', 'SHATTERED!', '击碎魔像!')} +${goldGain}G | +${expGain}EXP`,
-            '#fde047'
-          );
+          spawnFloatingText(en.mesh.position.clone().add(new THREE.Vector3(0, 3.9, 0)), `💥 ${tr('ทำลายโกเลม!', 'SHATTERED!', '击碎魔像!')} +${goldGain}G | +${expGain}EXP`, '#fde047');
           gainExp(expGain);
         } else {
-          spawnFloatingText(
-            en.mesh.position.clone().add(new THREE.Vector3(0, 3.4, 0)),
-            `💥 -${dmg} (${en.hp}/${en.maxHp})`,
-            '#f87171'
-          );
+          spawnFloatingText(en.mesh.position.clone().add(new THREE.Vector3(0, 3.4, 0)), `💥 -${dmg} (${en.hp}/${en.maxHp})`, '#f87171');
         }
       }
 
       function usePotion() {
         if (playerState.inCutscene || playerState.isDead || playerState.potions <= 0 || playerState.hp >= playerState.maxHp) return;
         playerState.potions -= 1;
-        const heal = Math.round(playerState.maxHp * 0.55);
-        playerState.hp = Math.min(playerState.maxHp, playerState.hp + heal);
+        playerState.hp = Math.min(playerState.maxHp, playerState.hp + Math.round(playerState.maxHp * 0.55));
         AudioEngine.playSfx('heal'); updateHUD(true);
       }
       function teleportToPlaza() {
@@ -2325,8 +1926,7 @@
         const data = npc.dlgGenerator();
         document.getElementById('dlg-speaker-name').textContent = data.speaker;
         document.getElementById('dlg-body').textContent = data.text;
-        const actEl = document.getElementById('dlg-actions');
-        actEl.innerHTML = '';
+        const actEl = document.getElementById('dlg-actions'); actEl.innerHTML = '';
         data.actions.forEach((act) => {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'btn-action' + (act.secondary ? ' secondary' : '');
@@ -2363,8 +1963,7 @@
           e.preventDefault(); e.stopPropagation();
           lastT = performance.now();
           if (allowHold) isHoldingAttackBtn = true;
-          AudioEngine.unlockOnFirstGesture();
-          fn();
+          AudioEngine.unlockOnFirstGesture(); fn();
         }, { passive: false });
         if (allowHold) {
           el.addEventListener('touchend', () => { isHoldingAttackBtn = false; }, { passive: true });
@@ -2374,8 +1973,7 @@
         }
         el.addEventListener('click', () => {
           if (performance.now() - lastT < 450) return;
-          AudioEngine.unlockOnFirstGesture();
-          fn();
+          AudioEngine.unlockOnFirstGesture(); fn();
         });
       }
 
@@ -2407,15 +2005,13 @@
           if (t.identifier === camTouchId) {
             camYaw -= (t.clientX - prevMouse.x) * 0.008;
             camPitch = Math.max(0.18, Math.min(1.25, camPitch + (t.clientY - prevMouse.y) * 0.007));
-            prevMouse = { x: t.clientX, y: t.clientY };
-            break;
+            prevMouse = { x: t.clientX, y: t.clientY }; break;
           }
         }
       }, { passive: true });
       canvas.addEventListener('touchend', () => { camTouchId = null; }, { passive: true });
 
-      const joyZone = document.getElementById('joystick-zone');
-      const joyKnob = document.getElementById('joystick-knob');
+      const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
       let joyVec = { x: 0, y: 0 }, joyTouchId = null;
       function updateJoystick(cxClient, cyClient) {
         const r = joyZone.getBoundingClientRect();
@@ -2428,8 +2024,7 @@
       function resetJoystick() { joyTouchId = null; joyKnob.style.transform = 'translate(0px,0px)'; joyVec.x = 0; joyVec.y = 0; }
       joyZone.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); AudioEngine.unlockOnFirstGesture(); const t = e.changedTouches[0]; if (t) { joyTouchId = t.identifier; updateJoystick(t.clientX, t.clientY); } }, { passive: false });
       joyZone.addEventListener('touchmove', (e) => {
-        if (joyTouchId === null) return;
-        e.preventDefault();
+        if (joyTouchId === null) return; e.preventDefault();
         for (let i = 0; i < e.changedTouches.length; i++) {
           if (e.changedTouches[i].identifier === joyTouchId) updateJoystick(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
         }
@@ -2452,26 +2047,19 @@
       let nearestNpc = null;
       interactPrompt.addEventListener('click', () => { if (nearestNpc) openDialogue(nearestNpc); });
 
-      const minimapCanvas = document.getElementById('minimap-canvas');
-      const mCtx = minimapCanvas.getContext('2d');
+      const minimapCanvas = document.getElementById('minimap-canvas'), mCtx = minimapCanvas.getContext('2d');
       function drawMinimap() {
         mCtx.fillStyle = '#071324'; mCtx.fillRect(0, 0, 112, 112);
         const s = 0.95, cx = 56, cy = 56;
-        skyZones.forEach((z) => {
-          mCtx.strokeStyle = z.color; mCtx.beginPath(); mCtx.arc(cx + z.x * s, cy + z.z * s, z.radius * s * 0.5, 0, 6.28); mCtx.stroke();
-        });
-        shardList.forEach((sh) => {
-          if (!sh.collected) { mCtx.fillStyle = '#38bdf8'; mCtx.beginPath(); mCtx.arc(cx + sh.x * s, cy + sh.z * s, 2.5, 0, 6.28); mCtx.fill(); }
-        });
+        skyZones.forEach((z) => { mCtx.strokeStyle = z.color; mCtx.beginPath(); mCtx.arc(cx + z.x * s, cy + z.z * s, z.radius * s * 0.5, 0, 6.28); mCtx.stroke(); });
+        shardList.forEach((sh) => { if (!sh.collected) { mCtx.fillStyle = '#38bdf8'; mCtx.beginPath(); mCtx.arc(cx + sh.x * s, cy + sh.z * s, 2.5, 0, 6.28); mCtx.fill(); } });
         armorPickups.forEach((ap) => {
           if (ap.active) {
             mCtx.fillStyle = '#e879f9'; mCtx.strokeStyle = '#fde047'; mCtx.lineWidth = 1.2;
             mCtx.beginPath(); mCtx.arc(cx + ap.x * s, cy + ap.z * s, 3.4, 0, 6.28); mCtx.fill(); mCtx.stroke();
           }
         });
-        enemies.forEach((en) => {
-          if (!en.dead) { mCtx.fillStyle = en.isBoss ? '#facc15' : '#ef4444'; mCtx.beginPath(); mCtx.arc(cx + en.mesh.position.x * s, cy + en.mesh.position.z * s, en.isBoss ? 4 : 2.5, 0, 6.28); mCtx.fill(); }
-        });
+        enemies.forEach((en) => { if (!en.dead) { mCtx.fillStyle = en.isBoss ? '#facc15' : '#ef4444'; mCtx.beginPath(); mCtx.arc(cx + en.mesh.position.x * s, cy + en.mesh.position.z * s, en.isBoss ? 4 : 2.5, 0, 6.28); mCtx.fill(); } });
         if (isAllQuestsComplete()) {
           mCtx.strokeStyle = '#10b981'; mCtx.setLineDash([3, 3]); mCtx.beginPath();
           mCtx.moveTo(cx + playerObj.position.x * s, cy + playerObj.position.z * s);
@@ -2492,23 +2080,15 @@
       function resolveCharacterAndGolemCollisions() {
         const playerR = 0.68;
         for (let i = 0; i < enemies.length; i++) {
-          const a = enemies[i];
-          if (a.dead) continue;
+          const a = enemies[i]; if (a.dead) continue;
           const rA = a.isBoss ? 1.65 : 0.95;
           for (let j = i + 1; j < enemies.length; j++) {
-            const b = enemies[j];
-            if (b.dead) continue;
-            const rB = b.isBoss ? 1.65 : 0.95;
-            const minSep = rA + rB;
-            const dx = a.mesh.position.x - b.mesh.position.x;
-            const dz = a.mesh.position.z - b.mesh.position.z;
-            const dSq = dx * dx + dz * dz;
+            const b = enemies[j]; if (b.dead) continue;
+            const rB = b.isBoss ? 1.65 : 0.95, minSep = rA + rB;
+            const dx = a.mesh.position.x - b.mesh.position.x, dz = a.mesh.position.z - b.mesh.position.z, dSq = dx * dx + dz * dz;
             if (dSq < minSep * minSep) {
-              const d = Math.sqrt(dSq) || 0.001;
-              const overlap = (minSep - d) * 0.5;
-              const nx = dx / d, nz = dz / d;
-              a.mesh.position.x += nx * overlap;
-              a.mesh.position.z += nz * overlap;
+              const d = Math.sqrt(dSq) || 0.001, overlap = (minSep - d) * 0.5, nx = dx / d, nz = dz / d;
+              a.mesh.position.x += nx * overlap; a.mesh.position.z += nz * overlap;
               resolveObstacleCollisions(a.mesh.position, a.isBoss ? 1.25 : 0.85);
               resolveObstacleCollisions(b.mesh.position, b.isBoss ? 1.25 : 0.85);
             }
@@ -2517,26 +2097,17 @@
         if (playerState.inCutscene || playerState.isDead) return;
         for (let pass = 0; pass < 2; pass++) {
           for (let i = 0; i < enemies.length; i++) {
-            const en = enemies[i];
-            if (en.dead) continue;
-            const golemHeight = en.isBoss ? 5.2 : 3.1;
-            if (playerObj.position.y >= golemHeight) continue;
-            const golemR = en.isBoss ? 1.72 : 1.02;
-            const minSep = playerR + golemR;
-            const dx = playerObj.position.x - en.mesh.position.x;
-            const dz = playerObj.position.z - en.mesh.position.z;
-            const dSq = dx * dx + dz * dz;
+            const en = enemies[i]; if (en.dead) continue;
+            if (playerObj.position.y >= (en.isBoss ? 5.2 : 3.1)) continue;
+            const golemR = en.isBoss ? 1.72 : 1.02, minSep = playerR + golemR;
+            const dx = playerObj.position.x - en.mesh.position.x, dz = playerObj.position.z - en.mesh.position.z, dSq = dx * dx + dz * dz;
             if (dSq < minSep * minSep) {
               let nx = 1, nz = 0, d = Math.sqrt(dSq);
               if (d > 0.0001) { nx = dx / d; nz = dz / d; }
               else { nx = Math.sin(playerObj.rotation.y || 0); nz = Math.cos(playerObj.rotation.y || 0); d = 0; }
-              const overlap = minSep - d;
-              const playerPush = en.isBoss ? 0.88 : 0.75;
-              const golemPush = 1.0 - playerPush;
-              playerObj.position.x += nx * overlap * playerPush;
-              playerObj.position.z += nz * overlap * playerPush;
-              en.mesh.position.x -= nx * overlap * golemPush;
-              en.mesh.position.z -= nz * overlap * golemPush;
+              const overlap = minSep - d, playerPush = en.isBoss ? 0.88 : 0.75, golemPush = 1.0 - playerPush;
+              playerObj.position.x += nx * overlap * playerPush; playerObj.position.z += nz * overlap * playerPush;
+              en.mesh.position.x -= nx * overlap * golemPush; en.mesh.position.z -= nz * overlap * golemPush;
               resolveObstacleCollisions(playerObj.position, 0.72);
               resolveObstacleCollisions(en.mesh.position, en.isBoss ? 1.25 : 0.85);
             }
@@ -2584,19 +2155,15 @@
             const wx = rx * mx + fx * -mz, wz = rz * mx + fz * -mz;
             const armorSpdMult = playerState.activeArmor ? playerState.activeArmor.speedMult : 1.0;
             const spd = (dashTimer > 0 ? 17.5 : 8.2 * armorSpdMult) * Math.min(1, len);
-            playerObj.position.x += wx * spd * dt;
-            playerObj.position.z += wz * spd * dt;
+            playerObj.position.x += wx * spd * dt; playerObj.position.z += wz * spd * dt;
             resolveObstacleCollisions(playerObj.position, 0.72);
             resolveCharacterAndGolemCollisions();
             playerObj.rotation.y = Math.atan2(wx, wz);
 
             walkCycle += dt * (dashTimer > 0 ? 16 : 10.5);
-            const stride = Math.sin(walkCycle);
-            const counterStride = Math.sin(walkCycle - 0.55);
-            u.legL.rotation.x = stride * 0.65;
-            u.legR.rotation.x = -stride * 0.65;
-            u.armL.rotation.x = -stride * 0.52;
-            u.armL.rotation.z = 0.08 + Math.abs(stride) * 0.05;
+            const stride = Math.sin(walkCycle), counterStride = Math.sin(walkCycle - 0.55);
+            u.legL.rotation.x = stride * 0.65; u.legR.rotation.x = -stride * 0.65;
+            u.armL.rotation.x = -stride * 0.52; u.armL.rotation.z = 0.08 + Math.abs(stride) * 0.05;
 
             if (attackAnimTimer <= 0) {
               u.torso.rotation.y = stride * 0.08;
@@ -2616,15 +2183,11 @@
             u.armL.rotation.z = 0.08 + (breath + 1) * 0.02;
             if (attackAnimTimer <= 0) {
               u.torso.rotation.y *= 0.82;
-              const targetArmX = -0.26 + breath * 0.05;
-              const targetArmY = -0.10 + Math.cos(now * 0.0025) * 0.04;
-              const targetArmZ = -0.12 - breath * 0.03;
-              u.armR.rotation.x += (targetArmX - u.armR.rotation.x) * 0.18;
-              u.armR.rotation.y += (targetArmY - u.armR.rotation.y) * 0.18;
-              u.armR.rotation.z += (targetArmZ - u.armR.rotation.z) * 0.18;
+              u.armR.rotation.x += (-0.26 + breath * 0.05 - u.armR.rotation.x) * 0.18;
+              u.armR.rotation.y += (-0.10 + Math.cos(now * 0.0025) * 0.04 - u.armR.rotation.y) * 0.18;
+              u.armR.rotation.z += (-0.12 - breath * 0.03 - u.armR.rotation.z) * 0.18;
               if (u.swordPivot) {
-                const targetWristX = 0.62 + Math.sin(now * 0.0032 - 0.7) * 0.06;
-                u.swordPivot.rotation.x += (targetWristX - u.swordPivot.rotation.x) * 0.18;
+                u.swordPivot.rotation.x += (0.62 + Math.sin(now * 0.0032 - 0.7) * 0.06 - u.swordPivot.rotation.x) * 0.18;
                 u.swordPivot.rotation.y *= 0.82;
                 u.swordPivot.rotation.z += (-0.08 - u.swordPivot.rotation.z) * 0.18;
               }
@@ -2632,49 +2195,32 @@
           }
 
           if (dashTimer > 0) dashTimer -= dt;
-          if ((isHoldingAttackBtn || keys['j']) && attackAnimTimer <= 0.04) {
-            performSwordSlash();
-          }
+          if ((isHoldingAttackBtn || keys['j']) && attackAnimTimer <= 0.04) performSwordSlash();
           if (attackAnimTimer > 0) {
             attackAnimTimer = Math.max(0, attackAnimTimer - dt);
-            const p = 1 - (attackAnimTimer / attackAnimDuration);
-            const swingArc = Math.sin(p * Math.PI);
+            const p = 1 - (attackAnimTimer / attackAnimDuration), swingArc = Math.sin(p * Math.PI);
             if (slashComboStep === 0) {
               u.torso.rotation.y = (0.35 - p * 0.75) * swingArc;
-              u.armR.rotation.x = -1.65 + p * 2.15;
-              u.armR.rotation.y = 0.55 - p * 1.25;
-              u.armR.rotation.z = -0.45 + p * 0.35;
-              if (u.swordPivot) {
-                u.swordPivot.rotation.x = 0.35 + swingArc * 1.05;
-                u.swordPivot.rotation.z = -0.35 + p * 0.70;
-              }
+              u.armR.rotation.x = -1.65 + p * 2.15; u.armR.rotation.y = 0.55 - p * 1.25; u.armR.rotation.z = -0.45 + p * 0.35;
+              if (u.swordPivot) { u.swordPivot.rotation.x = 0.35 + swingArc * 1.05; u.swordPivot.rotation.z = -0.35 + p * 0.70; }
             } else {
               u.torso.rotation.y = (-0.35 + p * 0.75) * swingArc;
-              u.armR.rotation.x = 0.35 - p * 1.95;
-              u.armR.rotation.y = -0.60 + p * 1.20;
-              u.armR.rotation.z = -0.25 - swingArc * 0.35;
-              if (u.swordPivot) {
-                u.swordPivot.rotation.x = 1.25 - p * 0.55;
-                u.swordPivot.rotation.z = 0.30 - p * 0.65;
-              }
+              u.armR.rotation.x = 0.35 - p * 1.95; u.armR.rotation.y = -0.60 + p * 1.20; u.armR.rotation.z = -0.25 - swingArc * 0.35;
+              if (u.swordPivot) { u.swordPivot.rotation.x = 1.25 - p * 0.55; u.swordPivot.rotation.z = 0.30 - p * 0.65; }
             }
             swordSlashMesh.rotation.z = p * Math.PI * (slashComboStep === 0 ? 1.5 : -1.5);
             swordSlashMesh.material.opacity = Math.max(0, swingArc * 0.88);
           }
 
           const sy = getSurfaceHeight(playerObj.position.x, playerObj.position.z);
-          playerVelY -= 24 * dt;
-          playerObj.position.y += playerVelY * dt;
+          playerVelY -= 24 * dt; playerObj.position.y += playerVelY * dt;
           if (sy > -10 && playerObj.position.y <= sy && playerObj.position.y >= sy - 2.2) {
             playerObj.position.y = sy; playerVelY = 0; isGrounded = true; playerState._isFallingAbyss = false; playerObj.rotation.z = 0;
-          } else {
-            isGrounded = false;
-          }
+          } else isGrounded = false;
 
           if (sy < -10 && playerObj.position.y < -1.6) {
             if (!playerState._isFallingAbyss) {
-              playerState._isFallingAbyss = true;
-              AudioEngine.playSfx('fall_whistle');
+              playerState._isFallingAbyss = true; AudioEngine.playSfx('fall_whistle');
               spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 2.8, 0)), tr('😱 แว้กกกกก!! ลืมกางร่มชูชีพ!! 💨', '😱 WAAAAAH!! Forgot parachute!!', '😱 哇啊啊啊！！忘带降落伞啦！！'), '#fde047');
             }
             playerObj.rotation.y += dt * 15; playerObj.rotation.z = Math.sin(now * 0.035) * 0.65;
@@ -2701,17 +2247,14 @@
           interactPrompt.style.display = 'block';
           const npcName = tr(nearestNpc.nameTh, nearestNpc.nameEn, nearestNpc.nameZh);
           interactPrompt.textContent = tr(`กด [E] หรือแตะ: ${npcName}`, `Press [E] or Tap: ${npcName}`, `按 [E] 或点击：${npcName}`);
-        } else {
-          interactPrompt.style.display = 'none';
-        }
+        } else interactPrompt.style.display = 'none';
 
         shardList.forEach((s) => {
           if (s.collected) return;
           s.mesh.rotation.y += dt * 2.4;
           if (Math.hypot(px - s.x, pz - s.z) < 2.0) {
             s.collected = true; s.mesh.visible = false;
-            playerState.shards += 1; playerState.gold += 25;
-            AudioEngine.playSfx('shard');
+            playerState.shards += 1; playerState.gold += 25; AudioEngine.playSfx('shard');
             if (playerState.shards >= playerState.totalShards) playerState.quests.collectedShards = true;
             gainExp(50);
           }
@@ -2778,4 +2321,93 @@
             AudioEngine.playSfx('hit');
             const slamColor = en.isBoss ? 0xfacc15 : 0xef4444;
             spawnShockwaveRing(en.mesh.position, slamColor, en.isBoss ? 5.2 : 3.6, 0.38);
-            spawnVoxelBurst(playerObjฉันพร้อมที่จะให้ข้อมูลเพิ่มเติม แต่ถึงขีดจำกัดการตอบกลับแล้ว คุณมีคำถามที่อยากให้ฉันตอบไหม
+            spawnVoxelBurst(playerObj.position, slamColor, en.isBoss ? 14 : 8, 0.28, 1.2);
+            triggerScreenShake(en.isBoss ? 0.38 : 0.22, 0.20);
+            spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 2.8, 0)), `💥 -${dmg} HP`, '#ef4444');
+            if (playerState.hp <= 0) triggerPlayerDeath('พ่ายแพ้ในการต่อสู้กับทัพโกเลม!', 'Defeated in combat by Golems!', '在与魔像的战斗中落败！', false);
+            else updateHUD(false);
+          }
+        });
+
+        resolveCharacterAndGolemCollisions();
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]; p.userData.life -= dt;
+          if (p.userData.life <= 0) { scene.remove(p); particles.splice(i, 1); continue; }
+          p.userData.vy -= 15 * dt;
+          p.position.x += p.userData.vx * dt; p.position.y += p.userData.vy * dt; p.position.z += p.userData.vz * dt;
+          p.rotation.x += dt * 6; p.rotation.y += dt * 6;
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i]; sw.userData.age += dt;
+          const prog = sw.userData.age / sw.userData.duration;
+          if (prog >= 1) { scene.remove(sw); sw.material.dispose(); shockwaves.splice(i, 1); continue; }
+          const curScale = 1 + (sw.userData.maxScale - 1) * prog;
+          sw.scale.set(curScale, curScale, 1); sw.material.opacity = Math.max(0, (1 - prog) * 0.88);
+        }
+
+        syncKnightEyeVisibility();
+
+        if (introFlyover.active) {
+          if (introFlyover.startingSweep) {
+            introFlyover.sweepTime += dt;
+            const prog = Math.min(1, introFlyover.sweepTime / introFlyover.sweepDuration);
+            const ang = prog * Math.PI * 2;
+            const r = 54 * (1 - prog * 0.7) + 16 * (prog * 0.7);
+            camera.position.set(Math.sin(ang) * r, 28 * (1 - prog) + 8 * prog, Math.cos(ang) * r);
+            camera.lookAt(0, 2.5, playerObj.position.z * prog);
+            if (prog >= 1) finishStartGameFlyover();
+          } else {
+            introFlyover.angle += dt * 0.28;
+            camera.position.set(Math.sin(introFlyover.angle) * 54, 24, Math.cos(introFlyover.angle) * 54);
+            camera.lookAt(0, 3, -6);
+          }
+        } else {
+          const mode = getCurrentCamMode();
+          if (mode === 'knight_eye') {
+            const nearM = findNearestAliveEnemy(18);
+            if (nearM && !isDraggingCam && camTouchId === null) camYaw = Math.atan2(-(nearM.mesh.position.x - px), -(nearM.mesh.position.z - pz));
+            const lx = -Math.sin(camYaw), lz = -Math.cos(camYaw);
+            playerObj.rotation.y = Math.atan2(lx, lz);
+            camera.position.set(px + lx * 0.15, playerObj.position.y + 2.52, pz + lz * 0.15);
+            if (nearM) camera.lookAt(nearM.mesh.position.x, nearM.mesh.position.y + 2.4, nearM.mesh.position.z);
+            else camera.lookAt(px + lx * 14, playerObj.position.y + 2.2, pz + lz * 14);
+          } else if (mode === 'monster_lock') {
+            const tm = findNearestAliveEnemy(48);
+            if (tm) {
+              const dx = tm.mesh.position.x - px, dz = tm.mesh.position.z - pz, dL = Math.hypot(dx, dz) || 1;
+              camYaw = Math.atan2(-dx / dL, -dz / dL);
+              camera.position.lerp(new THREE.Vector3(px - (dx / dL) * 6.4, playerObj.position.y + 3.1, pz - (dz / dL) * 6.4), 0.22);
+              camera.lookAt(tm.mesh.position.x, tm.mesh.position.y + 2.5, tm.mesh.position.z);
+            }
+          } else {
+            camera.position.lerp(new THREE.Vector3(px + Math.sin(camYaw) * Math.cos(camPitch) * camDist, playerObj.position.y + Math.sin(camPitch) * camDist + 2.0, pz + Math.cos(camYaw) * Math.cos(camPitch) * camDist), 0.18);
+            camera.lookAt(px, playerObj.position.y + 1.8, pz);
+          }
+          if (screenShakeTimer > 0) {
+            screenShakeTimer = Math.max(0, screenShakeTimer - dt);
+            const shakeMag = screenShakeIntensity * (screenShakeTimer / 0.22);
+            camera.position.x += (Math.random() - 0.5) * shakeMag;
+            camera.position.y += (Math.random() - 0.5) * shakeMag;
+            camera.position.z += (Math.random() - 0.5) * shakeMag;
+          }
+        }
+
+        drawMinimap();
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      applyStageVisuals();
+      applyLanguageUI();
+      collapseHeroCard();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
