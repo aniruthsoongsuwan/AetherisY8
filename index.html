@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
-  <title>Aetheris: Voxel Sky City RPG - Y8 Edition</title>
+  <title>Aetheris: Voxel Sky City RPG - Y8 v8 Edition</title>
 
-  <!-- Three.js 3D Engine จาก CDN -->
+  <!-- Three.js 3D Engine -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- Y8 Minimal SDK -->
@@ -15,7 +15,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html {
       margin: 0; padding: 0; overflow: hidden; width: 100%; height: 100%;
-      background-color: #0b1329; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #0284c7; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       user-select: none;
     }
     #game-canvas { width: 100%; height: 100%; display: block; }
@@ -46,7 +46,7 @@
       width: 100%; height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e);
       transition: width 0.25s ease;
     }
-    .hud-sub { font-size: 12px; font-weight: 700; color: #94a3b8; }
+    .hud-sub { font-size: 12px; font-weight: 700; color: #cbd5e1; }
 
     /* UI บอสโกเลม */
     #boss-hud {
@@ -76,15 +76,23 @@
     #controls-card b { color: #f8fafc; }
     .highlight-key { color: #38bdf8; font-weight: bold; }
 
-    /* ป้ายแจ้งเตือนกลางจอ (Floating Banner) */
+    /* ป้ายแจ้งเตือนกลางจอ */
     #banner-notify {
       display: none; position: absolute; top: 18%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.9); border: 2px solid #38bdf8; border-radius: 8px;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; border-radius: 8px;
       padding: 10px 24px; color: #38bdf8; font-size: 16px; font-weight: 800;
       letter-spacing: 1px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
       animation: pulse 1.5s infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.5; } }
+
+    /* ป๊อปอัปแจ้งกดขึ้นเรือเหาะ */
+    #prompt-airship {
+      display: none; position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%);
+      background: rgba(14, 165, 233, 0.9); border: 2px solid #ffffff; border-radius: 30px;
+      padding: 8px 24px; color: #ffffff; font-weight: 900; font-size: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
 
     /* หน้าต่างป๊อปอัป Y8 Rewarded Ad ชุบชีวิต */
     #revive-modal {
@@ -117,7 +125,7 @@
   <div id="ui-layer">
     <!-- Player HUD -->
     <div id="player-hud">
-      <div class="hud-title">AETHERIS <span class="hud-badge">VOXEL SKY REALM</span></div>
+      <div class="hud-title">AETHERIS <span class="hud-badge">VOXEL SKY REALM v8</span></div>
       <div class="bar-wrapper"><div id="hp-bar"></div></div>
       <div class="hud-sub" id="hud-stats">HP: 100 / 100 | Zone: Sky Harbor | Kills: 0</div>
     </div>
@@ -130,6 +138,7 @@
 
     <!-- Notification Banner -->
     <div id="banner-notify">AIRSHIP READY FOR BOARDING!</div>
+    <div id="prompt-airship">PRESS [E] TO BOARD AIRSHIP</div>
 
     <!-- Controls -->
     <div id="controls-card">
@@ -137,7 +146,7 @@
       <b>[SPACE]</b> กระโดดข้ามสะพานไม้<br>
       <span class="highlight-key">[J / คลิก]</span> ฟันดาบไลท์เบลดคอมโบ<br>
       <span class="highlight-key">[K]</span> ท่าพายุหมุนดาบคริสตัล (Whirlwind)<br>
-      <b>[E]</b> ขึ้นเรือเหาะเพื่อข้ามด่าน
+      <span class="highlight-key">[E]</span> ขึ้นเรือเหาะทะยานสู่ท้องฟ้า
     </div>
 
     <!-- Y8 Rewarded Ad Modal -->
@@ -167,12 +176,12 @@
             gameId: '297569',
             preloadAdBreaks: 'on',
             sound: 'on',
-            onReady: () => { console.log("[Y8 SDK] Ads Ready!"); }
+            onReady: () => { console.log("[Y8 SDK] Ads Engine Ready!"); }
           }
         );
         isY8Ready = true;
       } catch (err) {
-        console.warn("[Y8 SDK] Init warning:", err);
+        console.warn("[Y8 SDK] Init info:", err);
       }
     }, { once: true });
 
@@ -182,7 +191,6 @@
 
     function triggerY8ReviveAd() {
       if (!isY8Ready || !y8Sdk) {
-        // Fallback สำหรับเล่นออฟไลน์หรือทดสอบในเครื่อง ให้ชุบชีวิตได้ทันที
         reviveHero();
         return;
       }
@@ -193,15 +201,14 @@
         afterAd: () => {},
         beforeReward: (show) => show(),
         adViewed: () => {
-          console.log("[Y8 Ads] Reward confirmed: Player revived!");
+          console.log("[Y8 Ads] Reward Confirmed!");
           reviveHero();
         },
         adDismissed: () => {
-          alert("Ad skipped! Revive cancelled.");
+          console.log("[Y8 Ads] Skipped.");
         },
         adBreakDone: () => {}
       }).catch((e) => {
-        console.warn("[Y8 Ads] Fallback:", e);
         reviveHero();
       });
     }
@@ -209,9 +216,15 @@
     /* =========================================================================
        2. ระบบเสียงสังเคราะห์ในตัวเกม (WEB AUDIO SYNTH)
        ========================================================================= */
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSfx(type) {
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSfx(type) {
+      initAudio();
+      if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -220,44 +233,44 @@
 
       if (type === 'slash') {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(360, now);
-        osc.frequency.exponentialRampToValueAtTime(70, now + 0.16);
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.15);
         gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-        osc.start(now); osc.stop(now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
       } else if (type === 'spin') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(600, now + 0.3);
-        gain.gain.setValueAtTime(0.35, now);
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(650, now + 0.35);
+        gain.gain.setValueAtTime(0.32, now);
         gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
         osc.start(now); osc.stop(now + 0.35);
       } else if (type === 'hit') {
         osc.type = 'square';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(40, now + 0.14);
+        osc.frequency.setValueAtTime(170, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.13);
         gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
-        osc.start(now); osc.stop(now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
+        osc.start(now); osc.stop(now + 0.13);
       } else if (type === 'jump') {
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(440, now + 0.16);
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.17);
         gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.16);
-        osc.start(now); osc.stop(now + 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.17);
+        osc.start(now); osc.stop(now + 0.17);
       } else if (type === 'airship') {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(90, now);
-        osc.frequency.linearRampToValueAtTime(260, now + 0.8);
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
-        osc.start(now); osc.stop(now + 0.8);
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.linearRampToValueAtTime(320, now + 1.2);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+        osc.start(now); osc.stop(now + 1.2);
       }
     }
 
     /* =========================================================================
-       3. THREE.JS 3D WORLD, SHADOWS & ATMOSPHERE
+       3. THREE.JS 3D SCENE, CAMERA & LIGHTING
        ========================================================================= */
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -268,22 +281,22 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x38bdf8); // Sky Blue
-    scene.fog = new THREE.FogExp2(0x38bdf8, 0.009);
+    scene.fog = new THREE.FogExp2(0x38bdf8, 0.008);
 
     const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
 
     // แสงอาทิตย์และแสงบรรยากาศ
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.75);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.8);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.1);
-    sunLight.position.set(60, 110, 40);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+    sunLight.position.set(70, 120, 50);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 300;
-    const d = 80;
+    sunLight.shadow.camera.far = 320;
+    const d = 90;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
@@ -291,32 +304,32 @@
     scene.add(sunLight);
 
     /* =========================================================================
-       4. การสร้าง 8 เกาะลอยฟ้า & สะพานไม้ (THE 8 FLOATING SKY ISLANDS)
+       4. การสร้าง 8 เกาะลอยฟ้า & สะพานไม้เชื่อมต่อ (THE 8 SKY ISLANDS)
        ========================================================================= */
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
     const voxelGeo = new THREE.BoxGeometry(2, 2, 2);
     const grassMats = [
-      new THREE.MeshLambertMaterial({ color: 0x22c55e }), // Emerald Green
-      new THREE.MeshLambertMaterial({ color: 0x10b981 }), // Mint Grass
-      new THREE.MeshLambertMaterial({ color: 0x34d399 })  // Spring Green
+      new THREE.MeshLambertMaterial({ color: 0x22c55e }),
+      new THREE.MeshLambertMaterial({ color: 0x10b981 }),
+      new THREE.MeshLambertMaterial({ color: 0x34d399 })
     ];
     const dirtMat  = new THREE.MeshLambertMaterial({ color: 0x78350f });
     const stoneMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
     const woodMat  = new THREE.MeshLambertMaterial({ color: 0xa16207 });
     const ropeMat  = new THREE.MeshLambertMaterial({ color: 0xca8a04 });
 
-    // พิกัดศูนย์กลางของ 8 เกาะลอยฟ้า
+    // กำหนดพิกัดของทั้ง 8 เกาะ
     const islandConfigs = [
-      { id: 0, x: 0,   y: 0,   z: 0,   radius: 14, name: "Sky Harbor (Main Island)" },
+      { id: 0, x: 0,   y: 0,   z: 0,   radius: 14, name: "Sky Harbor" },
       { id: 1, x: 42,  y: 3,   z: -10, radius: 10, name: "Eastern Meadow" },
       { id: 2, x: 68,  y: -2,  z: 32,  radius: 12, name: "Crystal Grove" },
       { id: 3, x: 30,  y: 6,   z: 65,  radius: 11, name: "Windmill Plateau" },
       { id: 4, x: -35, y: 2,   z: 50,  radius: 12, name: "Ancient Ruins" },
       { id: 5, x: -65, y: -4,  z: 15,  radius: 10, name: "Watcher's Peak" },
       { id: 6, x: -45, y: 5,   z: -40, radius: 12, name: "Scholar's Terrace" },
-      { id: 7, x: 10,  y: 8,   z: -55, radius: 16, name: "Goliath's Citadel (Boss Island)" }
+      { id: 7, x: 10,  y: 8,   z: -60, radius: 16, name: "Goliath's Citadel" }
     ];
 
     function createVoxelIsland(config) {
@@ -328,14 +341,14 @@
         for (let z = -rad; z <= rad; z++) {
           const dist = Math.sqrt(x * x + z * z);
           if (dist <= rad) {
-            // บล็อกหญ้าด้านบนสุด
+            // หญ้าด้านบน
             const gMat = grassMats[Math.floor(Math.random() * grassMats.length)];
             const top = new THREE.Mesh(voxelGeo, gMat);
             top.position.set(x * 2, 0, z * 2);
             top.receiveShadow = true;
             island.add(top);
 
-            // บล็อกดินและหินไล่ระดับด้านล่าง (Voxel Hanging Roots)
+            // ดินและหินด้านล่าง
             const depth = Math.floor((rad - dist) * 0.9) + 1;
             for (let y = 1; y <= depth; y++) {
               const under = new THREE.Mesh(voxelGeo, y === 1 ? dirtMat : stoneMat);
@@ -344,7 +357,7 @@
               island.add(under);
             }
 
-            // ต้นไม้สไตล์ Voxel แบบสุ่มบนเกาะ
+            // สุ่มปลูกต้นไม้ Voxel
             if (dist < rad - 3 && Math.random() < 0.04) {
               createVoxelTree(island, x * 2, 2, z * 2);
             }
@@ -359,21 +372,19 @@
       const trunkMat = new THREE.MeshLambertMaterial({ color: 0x451a03 });
       const leavesMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
 
-      // ลำต้น
       for (let t = 0; t < 3; t++) {
         const trunk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2, 1.2), trunkMat);
         trunk.position.set(x, y + t * 2, z);
         trunk.castShadow = true;
         parent.add(trunk);
       }
-      // พุ่มใบไม้
-      const leaves = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.5, 4.5), leavesMat);
+      const leaves = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.2, 4.2), leavesMat);
       leaves.position.set(x, y + 6, z);
       leaves.castShadow = true;
       parent.add(leaves);
     }
 
-    // สร้างสะพานไม้เชื่อมต่อระหว่างเกาะ
+    // สร้างสะพานไม้เชื่อมต่อเกาะ
     function createWoodenBridge(p1, p2) {
       const v1 = new THREE.Vector3(p1.x, p1.y, p1.z);
       const v2 = new THREE.Vector3(p2.x, p2.y, p2.z);
@@ -383,11 +394,10 @@
       for (let i = 2; i < steps - 2; i++) {
         const t = i / steps;
         const pos = new THREE.Vector3().lerpVectors(v1, v2, t);
-        // ให้สะพานหย่อนลงเล็กน้อยตามธรรมชาติ
         const sag = Math.sin(t * Math.PI) * 1.5;
         pos.y -= sag;
 
-        // ไม้กระดานสะพาน
+        // ไม้กระดาน
         const plank = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.4, 1.8), woodMat);
         plank.position.copy(pos);
         plank.lookAt(v2);
@@ -406,7 +416,7 @@
 
     islandConfigs.forEach(c => createVoxelIsland(c));
 
-    // เชื่อมสะพานไม้เป็นวงแหวนรอบเมืองลอยฟ้า
+    // เชื่อมสะพานไม้ครบทั้ง 8 เกาะ
     createWoodenBridge(islandConfigs[0], islandConfigs[1]);
     createWoodenBridge(islandConfigs[1], islandConfigs[2]);
     createWoodenBridge(islandConfigs[2], islandConfigs[3]);
@@ -414,34 +424,42 @@
     createWoodenBridge(islandConfigs[4], islandConfigs[5]);
     createWoodenBridge(islandConfigs[5], islandConfigs[6]);
     createWoodenBridge(islandConfigs[6], islandConfigs[7]);
-    createWoodenBridge(islandConfigs[7], islandConfigs[0]); // เชื่อมเกาะบอสกลับมายังเกาะหลัก
+    createWoodenBridge(islandConfigs[7], islandConfigs[0]);
 
-    // ท้องทะเลเมฆหมอก Voxel ลอยรอบโลก
+    // ท้องทะเลเมฆหมอก Voxel
     const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 35; i++) {
       const cloud = new THREE.Mesh(
-        new THREE.BoxGeometry(18 + Math.random() * 16, 4, 12 + Math.random() * 10),
+        new THREE.BoxGeometry(20 + Math.random() * 16, 4, 14 + Math.random() * 10),
         cloudMat
       );
-      cloud.position.set((Math.random() - 0.5) * 260, -18 - Math.random() * 20, (Math.random() - 0.5) * 260);
+      cloud.position.set((Math.random() - 0.5) * 280, -18 - Math.random() * 20, (Math.random() - 0.5) * 280);
       scene.add(cloud);
     }
 
     /* =========================================================================
-       5. ท่าเรือ & เรือเหาะแฟนตาซี (THE DOCKED AIRSHIP)
+       5. ท่าเรือ & เรือเหาะแฟนตาซี (THE AIRSHIP & DOCK)
        ========================================================================= */
     const airship = new THREE.Group();
     scene.add(airship);
-    airship.position.set(-8, 3, -26);
+    airship.position.set(-8, 2.5, -26);
 
-    // ตัวลำเรือเหาะ (Voxel Wood Hull)
+    // ตัวลำเรือเหาะ (Wooden Hull)
     const hullMat = new THREE.MeshLambertMaterial({ color: 0x92400e });
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 12), hullMat);
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(7, 3, 14), hullMat);
     hull.position.y = 1.5;
     hull.castShadow = true;
+    hull.receiveShadow = true;
     airship.add(hull);
 
-    // บอลลูนพลังงานคริสตัลลอยฟ้าด้านบน
+    // ดาดฟ้าเรือเหาะ (Deck ที่อัศวินจะขึ้นไปยืน)
+    const deckMat = new THREE.MeshLambertMaterial({ color: 0xb45309 });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(6, 0.4, 12), deckMat);
+    deck.position.y = 3.1;
+    deck.receiveShadow = true;
+    airship.add(deck);
+
+    // บอลลูนพลังงานคริสตัลลอยฟ้า
     const balloonMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
     const balloon = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 16), balloonMat);
     balloon.position.y = 7.5;
@@ -454,20 +472,25 @@
     prop.position.set(0, 7.5, -8.3);
     airship.add(prop);
 
+    // เสากระโดงและโคมไฟคริสตัล
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.5, 4, 0.5), woodMat);
+    mast.position.set(0, 5, 4);
+    airship.add(mast);
+
     // สะพานเทียบท่าเรือ (Dock)
-    const dock = new THREE.Mesh(new THREE.BoxGeometry(4, 0.6, 8), woodMat);
+    const dock = new THREE.Mesh(new THREE.BoxGeometry(5, 0.6, 9), woodMat);
     dock.position.set(-8, 0.6, -17);
     dock.receiveShadow = true;
     scene.add(dock);
 
     /* =========================================================================
-       6. ตัวละครอัศวินแห่งแสง (VOXEL HERO KNIGHT)
+       6. ตัวละครอัศวินแห่งแสง (HERO KNIGHT)
        ========================================================================= */
     const hero = new THREE.Group();
     scene.add(hero);
     hero.position.set(0, 1.3, 6);
 
-    // ลำตัว / เกราะสีน้ำเงิน
+    // เกราะลำตัวสีน้ำเงิน
     const heroArmorMat = new THREE.MeshLambertMaterial({ color: 0x1d4ed8 });
     const heroBody = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, 0.9), heroArmorMat);
     heroBody.position.y = 1.1;
@@ -485,14 +508,14 @@
     visor.position.set(0, 2.3, 0.52);
     hero.add(visor);
 
-    // ผ้าคลุมด้านหลัง (Hero Cape)
+    // ผ้าคลุมสีแดงสะบัด
     const capeMat = new THREE.MeshLambertMaterial({ color: 0xb91c1c });
     const cape = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.6, 0.15), capeMat);
     cape.position.set(0, 1.1, -0.55);
     cape.rotation.x = 0.15;
     hero.add(cape);
 
-    // ดาบคริสตัลเรืองแสง (Crystal Lightblade)
+    // มือและดาบคริสตัลเรืองแสง (Crystal Lightblade)
     const swordHand = new THREE.Group();
     swordHand.position.set(0.9, 1.2, 0.3);
     hero.add(swordHand);
@@ -505,42 +528,42 @@
     swordHand.add(swordMesh);
 
     /* =========================================================================
-       7. บอสโกเลมหินโบราณ & มอนสเตอร์ (BOSS & ENEMIES)
+       7. บอสโกเลมหินโบราณ & มอนสเตอร์สมุน (BOSS & MINIONS)
        ========================================================================= */
     const goliath = new THREE.Group();
     scene.add(goliath);
     goliath.position.set(islandConfigs[7].x, islandConfigs[7].y + 2, islandConfigs[7].z);
 
-    const goliathTorso = new THREE.Mesh(new THREE.BoxGeometry(4.5, 5.0, 3.2), new THREE.MeshLambertMaterial({ color: 0x334155 }));
-    goliathTorso.position.y = 3.5;
+    const goliathTorso = new THREE.Mesh(new THREE.BoxGeometry(4.8, 5.2, 3.4), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+    goliathTorso.position.y = 3.6;
     goliathTorso.castShadow = true;
     goliath.add(goliathTorso);
 
-    const goliathHead = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 2.4), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-    goliathHead.position.y = 6.6;
+    const goliathHead = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.4, 2.5), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+    goliathHead.position.y = 6.8;
     goliathHead.castShadow = true;
     goliath.add(goliathHead);
 
-    // รอยแตกหินลาวาเรืองแสง
+    // ดวงตาลาวาเรืองแสง
     const lavaEyeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
     const eye1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.3), lavaEyeMat);
-    eye1.position.set(-0.6, 6.6, 1.25);
+    eye1.position.set(-0.6, 6.8, 1.3);
     const eye2 = eye1.clone(); eye2.position.x = 0.6;
     goliath.add(eye1); goliath.add(eye2);
 
     // แขนหินยักษ์
-    const armL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 4.2, 1.6), new THREE.MeshLambertMaterial({ color: 0x475569 }));
-    armL.position.set(-3.2, 3.2, 0);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 4.4, 1.6), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+    armL.position.set(-3.4, 3.4, 0);
     armL.castShadow = true;
     goliath.add(armL);
 
     const armR = armL.clone();
-    armR.position.x = 3.2;
+    armR.position.x = 3.4;
     goliath.add(armR);
 
-    // มินเนี่ยนสมุนโกเลมกระจายตามเกาะ (Sky Minions)
+    // มินเนี่ยนประจำเกาะต่างๆ
     const minions = [];
-    const minionGeo = new THREE.BoxGeometry(1.0, 1.2, 1.0);
+    const minionGeo = new THREE.BoxGeometry(1.1, 1.3, 1.1);
     const minionMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
 
     [1, 2, 4, 6].forEach(idx => {
@@ -552,14 +575,14 @@
         mesh.castShadow = true;
         mon.add(mesh);
         mon.position.set(cfg.x + (m === 0 ? 5 : -5), cfg.y + 1, cfg.z + (m === 0 ? 4 : -4));
-        mon.userData = { hp: 30, maxHp: 30, homeX: mon.position.x, homeZ: mon.position.z };
+        mon.userData = { hp: 35, maxHp: 35 };
         scene.add(mon);
         minions.push(mon);
       }
     });
 
     /* =========================================================================
-       8. ลอจิกการเล่น, การบังคับ และสกิล (GAMEPLAY & COMBAT ENGINE)
+       8. ลอจิกการเล่น, การบังคับ และระบบ V8 ขี่เรือเหาะ (GAMEPLAY ENGINE)
        ========================================================================= */
     let playerHp = 100;
     const maxPlayerHp = 100;
@@ -572,41 +595,48 @@
     let attackTimer = 0;
     let whirlwindTimer = 0;
     let heroVelocityY = 0;
-    let onAirship = false;
+
+    // สถานะ V8 การขึ้นเรือเหาะ
+    let isBoardedOnAirship = false;
+    let airshipAscendProgress = 0;
 
     const keys = {};
     window.addEventListener('keydown', (e) => {
+      initAudio();
       keys[e.key.toLowerCase()] = true;
+
+      if (isBoardedOnAirship) return; // ขณะอยู่บนเรือเหาะล็อคการเดิน
 
       // กระโดด
       if (e.key === ' ' && hero.position.y <= 1.45) {
         heroVelocityY = 0.32;
         playSfx('jump');
       }
-      // โจมตีปกติ (J)
+      // ฟันดาบปกติ [J]
       if ((e.key.toLowerCase() === 'j' || e.code === 'KeyJ') && !isAttacking && !isWhirlwind) {
         slashAttack();
       }
-      // สกิลหมุนดาบพายุ (K)
+      // สกิลพายุหมุน [K]
       if ((e.key.toLowerCase() === 'k' || e.code === 'KeyK') && !isWhirlwind) {
         whirlwindSkill();
       }
-      // ขึ้นเรือเหาะ (E)
+      // กดขึ้นเรือเหาะ [E]
       if (e.key.toLowerCase() === 'e') {
-        checkBoardAirship();
+        attemptBoardAirship();
       }
     });
 
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
     window.addEventListener('mousedown', () => {
-      if (!isAttacking && !isWhirlwind) slashAttack();
+      initAudio();
+      if (!isBoardedOnAirship && !isAttacking && !isWhirlwind) slashAttack();
     });
 
     function slashAttack() {
       isAttacking = true;
       attackTimer = 0.22;
       playSfx('slash');
-      checkMeleeHit(4.8, 25);
+      checkMeleeHit(5.0, 25);
     }
 
     function whirlwindSkill() {
@@ -617,7 +647,6 @@
     }
 
     function checkMeleeHit(range, damage) {
-      // ตีมินเนี่ยน
       minions.forEach(mon => {
         if (mon.userData.hp > 0 && hero.position.distanceTo(mon.position) < range) {
           mon.userData.hp -= damage;
@@ -631,7 +660,6 @@
         }
       });
 
-      // ตีบอสโกเลม
       if (goliathHp > 0 && hero.position.distanceTo(goliath.position) < range + 2) {
         goliathHp = Math.max(0, goliathHp - damage);
         playSfx('hit');
@@ -646,13 +674,24 @@
       }
     }
 
-    function checkBoardAirship() {
-      const distToAirship = hero.position.distanceTo(airship.position);
-      if (distToAirship < 9) {
-        onAirship = true;
-        hero.visible = false;
+    // ฟังก์ชัน V8: พาตัวละครหลักขึ้นไปยืนบนดาดฟ้าเรือเหาะ
+    function attemptBoardAirship() {
+      const dist = hero.position.distanceTo(airship.position);
+      if (dist < 10 && !isBoardedOnAirship) {
+        isBoardedOnAirship = true;
+        document.getElementById('prompt-airship').style.display = 'none';
+
+        // นำตัวละครหลักเข้ามาเป็นลูกของ Airship ทันที
+        scene.remove(hero);
+        airship.add(hero);
+
+        // จัดตำแหน่งให้อัศวินยืนเท่อยู่บนดาดฟ้าเรือเหาะด้านหน้า
+        hero.position.set(0, 3.2, 2.5);
+        hero.rotation.set(0, 0, 0); // หันหน้าไปทิศเดียวกับหัวเรือ
+        cape.rotation.x = 0.45; // ผ้าคลุมปลิวตามลม
+
         playSfx('airship');
-        document.getElementById('banner-notify').innerText = "ASCENDING TO CLOUD REALM STAGE 2...";
+        document.getElementById('banner-notify').innerText = "V8: HERO ASCENDING WITH AIRSHIP!";
         document.getElementById('banner-notify').style.display = 'block';
       }
     }
@@ -661,12 +700,23 @@
       document.getElementById('hp-bar').style.width = (playerHp / maxPlayerHp * 100) + '%';
       document.getElementById('hud-stats').innerText = `HP: ${playerHp} / ${maxPlayerHp} | Kills: ${kills}`;
 
-      const distToGoliath = hero.position.distanceTo(goliath.position);
-      if (distToGoliath < 35 && goliathHp > 0) {
-        document.getElementById('boss-hud').style.display = 'block';
-        document.getElementById('boss-hp-bar').style.width = (goliathHp / maxGoliathHp * 100) + '%';
-      } else if (goliathHp <= 0) {
-        document.getElementById('boss-hud').style.display = 'none';
+      // คำนวณระยะห่างระหว่างเกาะกับบอส
+      if (!isBoardedOnAirship) {
+        const distToGoliath = hero.position.distanceTo(goliath.position);
+        if (distToGoliath < 35 && goliathHp > 0) {
+          document.getElementById('boss-hud').style.display = 'block';
+          document.getElementById('boss-hp-bar').style.width = (goliathHp / maxGoliathHp * 100) + '%';
+        } else if (goliathHp <= 0) {
+          document.getElementById('boss-hud').style.display = 'none';
+        }
+
+        // ตรวจสอบว่าใกล้เรือเหาะหรือไม่เพื่อแสดงปุ่ม [E]
+        const distToAirship = hero.position.distanceTo(airship.position);
+        if (distToAirship < 10) {
+          document.getElementById('prompt-airship').style.display = 'block';
+        } else {
+          document.getElementById('prompt-airship').style.display = 'none';
+        }
       }
     }
 
@@ -687,7 +737,7 @@
     });
 
     /* =========================================================================
-       9. ลูปการเคลื่อนไหวและเรนเดอร์ (MAIN GAME LOOP)
+       9. ลูปการเคลื่อนไหว & แอนิเมชัน (MAIN GAME LOOP)
        ========================================================================= */
     const clock = new THREE.Clock();
 
@@ -696,14 +746,23 @@
       const delta = clock.getDelta();
 
       // ใบพัดเรือเหาะหมุนตลอดเวลา
-      prop.rotation.z += 15 * delta;
+      prop.rotation.z += 16 * delta;
 
-      // แอนิเมชันเรือเหาะลอยขึ้นฟ้าเมื่อผู้เล่นกดขึ้นเรือ
-      if (onAirship) {
-        airship.position.y += 8 * delta;
-        airship.position.z -= 10 * delta;
-        camera.position.set(airship.position.x, airship.position.y + 14, airship.position.z + 24);
-        camera.lookAt(airship.position.x, airship.position.y + 4, airship.position.z);
+      // ระบบ V8: เรือเหาะพัดตัวละครบินขึ้นฟ้าอย่างสง่างาม
+      if (isBoardedOnAirship) {
+        airshipAscendProgress += delta;
+        airship.position.y += 7 * delta;
+        airship.position.z -= 11 * delta;
+        airship.rotation.z = Math.sin(airshipAscendProgress * 2) * 0.05; // เอียงเล็กน้อยตามกระแสลม
+
+        // อัศวินยืนชูดาบบนเรือเหาะ
+        swordHand.rotation.x = -1.2;
+        cape.rotation.x = 0.5 + Math.sin(clock.getElapsedTime() * 10) * 0.15;
+
+        // กล้อง Cinematic ถ่ายตามเรือเหาะและเห็นตัวอัศวินยืนบนเรือชัดเจน
+        camera.position.set(airship.position.x + 12, airship.position.y + 10, airship.position.z + 24);
+        camera.lookAt(airship.position.x, airship.position.y + 3, airship.position.z);
+
         renderer.render(scene, camera);
         return;
       }
@@ -725,7 +784,7 @@
 
           const targetAngle = Math.atan2(moveDir.x, moveDir.y);
           hero.rotation.y = targetAngle;
-          cape.rotation.x = 0.45; // ผ้าคลุมสะบัดขณะวิ่ง
+          cape.rotation.x = 0.45;
         } else {
           cape.rotation.x = 0.15;
         }
@@ -760,7 +819,7 @@
           }
         }
 
-        // มินเนี่ยนเดินไล่ตามผู้เล่นเมื่อเข้าใกล้
+        // มินเนี่ยนเดินไล่ตาม
         minions.forEach(mon => {
           if (mon.userData.hp > 0) {
             const dist = hero.position.distanceTo(mon.position);
@@ -769,7 +828,6 @@
               mon.position.x += dir.x * 2.5 * delta;
               mon.position.z += dir.z * 2.5 * delta;
 
-              // มินเนี่ยนโจมตีผู้เล่น
               if (dist < 1.8) {
                 playerHp = Math.max(0, playerHp - Math.floor(12 * delta));
                 updateUI();
@@ -778,17 +836,16 @@
           }
         });
 
-        // บอสโกเลมไล่โจมตีเมื่อผู้เล่นมาถึงเกาะบอส
+        // บอสโกเลมไล่โจมตี
         if (goliathHp > 0) {
           const distG = hero.position.distanceTo(goliath.position);
-          if (distG < 30) {
+          if (distG < 32) {
             const dirG = new THREE.Vector3().subVectors(hero.position, goliath.position).normalize();
             goliath.position.x += dirG.x * 2.0 * delta;
             goliath.position.z += dirG.z * 2.0 * delta;
             goliath.lookAt(hero.position.x, goliath.position.y, hero.position.z);
 
-            // โกเลมทุบพื้นทำดาเมจ
-            if (distG < 4.2) {
+            if (distG < 4.5) {
               playerHp = Math.max(0, playerHp - Math.floor(28 * delta));
               armL.rotation.x = Math.sin(clock.getElapsedTime() * 8) * 1.2;
               armR.rotation.x = -Math.sin(clock.getElapsedTime() * 8) * 1.2;
@@ -797,16 +854,16 @@
           }
         }
 
-        // เช็กสถานะเลือดหมด
+        // เช็กเลือดหมด
         if (playerHp <= 0) {
           isDead = true;
           document.getElementById('revive-modal').style.display = 'block';
         }
-      }
 
-      // กล้อง Isometric มุมมองกว้างไล่ตามอัศวิน
-      camera.position.set(hero.position.x, hero.position.y + 14, hero.position.z + 20);
-      camera.lookAt(hero.position.x, hero.position.y + 1.8, hero.position.z);
+        // มุมกล้องไล่ตามตัวละคร
+        camera.position.set(hero.position.x, hero.position.y + 14, hero.position.z + 20);
+        camera.lookAt(hero.position.x, hero.position.y + 1.8, hero.position.z);
+      }
 
       renderer.render(scene, camera);
     }
