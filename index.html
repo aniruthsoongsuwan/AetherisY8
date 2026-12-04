@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="th">
 <head>
@@ -15,7 +16,7 @@
       --crimson: #ef4444; --text-main: #f8fafc; --text-muted: #cbd5e1;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Noto Sans Thai", sans-serif;
     }
-    \* { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; height: -webkit-fill-available; overflow: hidden; background: var(--bg-dark); font-family: var(--font); color: var(--text-main); overscroll-behavior: none; touch-action: none; }
     #game-container { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
     #webgl-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
@@ -249,7 +250,7 @@
           </div>
         </div>
         <div class="zone-banner">
-          <div class="zone-pill"><span id="stage-badge" style="color: #fde047; margin-right: 6px;">\[ด่าน 1\]</span><span id="zone-name">☁️ จัตุรัสกลางเวหา</span></div>
+          <div class="zone-pill"><span id="stage-badge" style="color: #fde047; margin-right: 6px;">[ด่าน 1]</span><span id="zone-name">☁️ จัตุรัสกลางเวหา</span></div>
           <div class="toolbar-btns">
             <button class="btn-chip bonus-btn" id="btn-bonus-gold" type="button">🎁 โบนัส +200G & ยาฟรี</button>
             <button class="btn-chip" id="btn-leaderboard" type="button" style="border-color: #38bdf8; color: #7dd3fc;">🏆 อันดับผู้เล่น</button>
@@ -289,13 +290,13 @@
         <div class="panel controls-legend" id="controls-legend-box"><div><kbd>WASD</kbd> เดิน &nbsp; <kbd>J</kbd> ฟันดาบ &nbsp; <kbd>K</kbd> สกิล</div><div><kbd>Space</kbd> กระโดด &nbsp; <kbd>E</kbd> คุย/สำรวจ</div></div>
       </div>
     </div>
-    <div id="interact-prompt">กด \[E\] หรือแตะเพื่อสนทนา</div>
+    <div id="interact-prompt">กด [E] หรือแตะเพื่อสนทนา</div>
     <div id="dialogue-box"><div class="dlg-speaker"><span id="dlg-speaker-name"></span><span style="font-size: 11px; color: var(--text-muted);">NPC</span></div><div class="dlg-text" id="dlg-body"></div><div class="dlg-actions" id="dlg-actions"></div></div>
   </div>
   <script>
     (function () {
       'use strict';
-      const \_0x5f2a = \['Aetheris: Voxel Sky City RPG', 'aetheris_voxel_sky_rpg_save_v2', 'aetheris_lang', 'aetheris_lb_v1'\];
+      const _0x5f2a = ['Aetheris: Voxel Sky City RPG', 'aetheris_voxel_sky_rpg_save_v2', 'aetheris_lang', 'aetheris_lb_v1'];
       window.addEventListener('contextmenu', (e) => e.preventDefault());
 
       let y8Sdk = null, isY8Ready = false;
@@ -326,8 +327,8 @@
 
       const AudioEngine = (function () {
         let ctx = null, masterGain = null, compressor = null, soundEnabled = true, isPageHidden = false, bgmStarted = false, bgmStep = 0, iosMediaElement = null;
-        const activeOscs = \[\], scaleNotes = \[261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25\];
-        const melodyPattern = \[0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 7, 5, 4, 2, 1, 0\], bassPattern = \[130.81, 130.81, 174.61, 174.61, 196.00, 196.00, 146.83, 130.81\];
+        const activeOscs = [], scaleNotes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+        const melodyPattern = [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 7, 5, 4, 2, 1, 0], bassPattern = [130.81, 130.81, 174.61, 174.61, 196.00, 196.00, 146.83, 130.81];
         function forceIosPlaybackChannel() {
           try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
           if (!iosMediaElement) {
@@ -369,7 +370,7 @@
             const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
             osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, now);
             if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
-            const boosted = Math.min(0.42, gainVal \* 2.4);
+            const boosted = Math.min(0.42, gainVal * 2.4);
             gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(boosted, now + 0.012);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
             osc.connect(gain); gain.connect(compressor); activeOscs.push(osc);
@@ -381,8 +382,8 @@
           if (bgmStarted) return; bgmStarted = true;
           setInterval(() => {
             if (!soundEnabled || isPageHidden || !ctx || ctx.state !== 'running') return;
-            playTone(scaleNotes\[melodyPattern\[bgmStep % melodyPattern.length\]\], 'triangle', 0.36, 0.038);
-            if (bgmStep % 2 === 0) playTone(bassPattern\[(bgmStep / 2) % bassPattern.length\], 'sine', 0.65, 0.048);
+            playTone(scaleNotes[melodyPattern[bgmStep % melodyPattern.length]], 'triangle', 0.36, 0.038);
+            if (bgmStep % 2 === 0) playTone(bassPattern[(bgmStep / 2) % bassPattern.length], 'sine', 0.65, 0.048);
             bgmStep++;
           }, 420);
         }
@@ -418,13 +419,13 @@
         };
       })();
 
-      const SAVE_STORAGE_KEY = \_0x5f2a[1], LANG_STORAGE_KEY = \_0x5f2a[2], LB_STORAGE_KEY = \_0x5f2a[3];
-      const supportedLangs = \['th', 'en', 'zh'\];
+      const SAVE_STORAGE_KEY = _0x5f2a[1], LANG_STORAGE_KEY = _0x5f2a[2], LB_STORAGE_KEY = _0x5f2a[3];
+      const supportedLangs = ['th', 'en', 'zh'];
       let currentLang = 'th';
       try { const sl = localStorage.getItem(LANG_STORAGE_KEY); if (supportedLangs.includes(sl)) currentLang = sl; } catch (e) {}
       function tr(th, en, zh) { return currentLang === 'zh' ? (zh || en) : currentLang === 'en' ? en : th; }
 
-      const stageThemes = \[
+      const stageThemes = [
         { stage: 1, name: 'ด่านที่ 1: นครลอยฟ้าเอเธอร์ริส', nameEn: 'Stage 1: Aetheris Sky Citadel', nameZh: '第1关：艾瑟瑞斯天空城', shortTitle: 'ภารกิจด่านที่ 1: นครเอเธอร์ริส', shortTitleEn: 'Stage 1: Aetheris Citadel', shortTitleZh: '第1关：艾瑟瑞斯天空城', desc: 'จัตุรัสแห่งท้องฟ้าครามและหมู่เกาะลอยฟ้าทั้ง 8 โซน', descEn: 'Azure sky sanctuary across 8 floating islands.', descZh: '蔚蓝天空圣殿与8座浮空岛屿。', bossTitle: '👑 บอส: ราชันย์โกเลมเวหา', bossTitleEn: '👑 Boss: Sky Golem Overlord', bossTitleZh: '👑 首领：天空魔像霸主', skyDay: 0x38bdf8, skySunset: 0x311042, grassColor: 0x4ade80, foliageColor: 0x22c55e, golemBodyColor: 0x475569, golemEyeColor: 0xef4444, golemName: 'โกเลมศิลาคลั่ง', golemNameEn: 'Corrupted Sky Golem', golemNameZh: '狂暴岩石魔像' },
         { stage: 2, name: 'ด่านที่ 2: มหานครจักรกลนีโอ-เซฟีเรีย', nameEn: 'Stage 2: Neo-Zephyria Metropolis', nameZh: '第2关：新泽菲利亚机械之都', shortTitle: 'ภารกิจด่านที่ 2: นีโอ-เซฟีเรีย', shortTitleEn: 'Stage 2: Neo-Zephyria', shortTitleZh: '第2关：新泽菲利亚', desc: 'มหานครเวหาสนธยาสีทองอร่ามและทัพโกเลมเกราะทอง', descEn: 'Golden twilight metropolis guarded by Auric Golems.', descZh: '金色暮光笼罩的浮空都市与黄金魔像。', bossTitle: '👑 บอส: จักรพรรดิโกเลมทองคำ', bossTitleEn: '👑 Boss: Auric Golem Emperor', bossTitleZh: '👑 首领：黄金魔像帝王', skyDay: 0x0284c7, skySunset: 0x4c1d95, grassColor: 0x2dd4bf, foliageColor: 0xf59e0b, golemBodyColor: 0x7c2d12, golemEyeColor: 0xfacc15, golemName: 'โกเลมจักรกลทองคำ', golemNameEn: 'Auric Mecha Golem', golemNameZh: '黄金机械魔像' },
         { stage: 3, name: 'ด่านที่ 3: ปราการดาราจักรไซเบอร์', nameEn: 'Stage 3: Astral Cyber Spire', nameZh: '第3关：星界赛博要塞', shortTitle: 'ภารกิจด่านที่ 3: ปราการดาราจักร', shortTitleEn: 'Stage 3: Astral Spire', shortTitleZh: '第3关：星界赛博要塞', desc: 'หมู่เกาะนีออนกลางอวกาศชั้นบรรยากาศสูง', descEn: 'High-altitude neon islands besieged by Astral Golems.', descZh: '高空霓虹星界浮岛与虚空魔像。', bossTitle: '👑 บอส: ราชันย์ดาราจักร', bossTitleEn: '👑 Boss: Astral Void Overlord', bossTitleZh: '👑 首领：星界虚空霸主', skyDay: 0x1e1b4b, skySunset: 0x090d16, grassColor: 0x818cf8, foliageColor: 0xec4899, golemBodyColor: 0x312e81, golemEyeColor: 0x38bdf8, golemName: 'โกเลมทมิฬดาราจักร', golemNameEn: 'Astral Void Golem', golemNameZh: '星界暗黑魔像' },
@@ -432,14 +433,14 @@
         { stage: 5, name: 'ด่านที่ 5: วิหารน้ำแข็งลอยฟ้ากลาเซีย', nameEn: 'Stage 5: Glacia Frost Sanctuary', nameZh: '第5关：格拉西亚寒冰圣殿', shortTitle: 'ภารกิจด่านที่ 5: วิหารน้ำแข็งลอยฟ้า', shortTitleEn: 'Stage 5: Frost Sanctuary', shortTitleZh: '第5关：寒冰浮空圣殿', desc: 'อาณาจักรหิมะและคริสตัลน้ำแข็งนิรันดร์กาล', descEn: 'Eternal snowfields defended by Subzero Frost Golems.', descZh: '极寒冰雪与冰晶尖塔王国，迎战极寒冰霜魔像。', bossTitle: '👑 บอส: ราชันย์น้ำแข็งกลาเซีย', bossTitleEn: '👑 Boss: Glacia Frost Monarch', bossTitleZh: '👑 首领：格拉西亚冰霜君王', skyDay: 0x0ea5e9, skySunset: 0x1e3a8a, grassColor: 0xe0f2fe, foliageColor: 0x38bdf8, golemBodyColor: 0x0284c7, golemEyeColor: 0xe0f2fe, golemName: 'โกเลมน้ำแข็งนิรันดร์', golemNameEn: 'Subzero Frost Golem', golemNameZh: '极寒永恒冰魔像' },
         { stage: 6, name: 'ด่านที่ 6: นครมรกตพฤกษาพันปี', nameEn: 'Stage 6: Sylvan Emerald Canopy', nameZh: '第6关：千年翡翠森之城', shortTitle: 'ภารกิจด่านที่ 6: นครมรกตพฤกษา', shortTitleEn: 'Stage 6: Emerald Canopy', shortTitleZh: '第6关：翡翠森之城', desc: 'หมู่เกาะป่าโบราณลอยฟ้าเรืองแสงมรกต', descEn: 'Bioluminescent sky forests and Sylvan Elder Golems.', descZh: '闪耀翡翠光芒的远古浮空森林，被受诅咒的森林古木魔像占据。', bossTitle: '👑 บอส: มหาพฤกษาโกเลมโบราณ', bossTitleEn: '👑 Boss: Sylvan Elder Golem', bossTitleZh: '👑 首领：远古巨木魔像王', skyDay: 0x059669, skySunset: 0x064e3b, grassColor: 0x10b981, foliageColor: 0xa3e635, golemBodyColor: 0x14532d, golemEyeColor: 0x4ade80, golemName: 'โกเลมพฤกษาต้องสาป', golemNameEn: 'Cursed Sylvan Golem', golemNameZh: '诅咒森林魔像' },
         { stage: 7, name: 'ด่านที่ 7: บัลลังก์เทพสุริยันต์นิรันดร์กาล', nameEn: 'Stage 7: Celestial Sovereign Apex', nameZh: '第7关：永恒太阳神王座', shortTitle: 'ภารกิจด่านที่ 7: บัลลังก์เทพสุริยันต์', shortTitleEn: 'Stage 7: Celestial Apex', shortTitleZh: '第7关：太阳神王座', desc: 'จุดสูงสุดของมหาอาณาจักรเวหา ศึกตัดสินราชันย์โกเลมเทวะ', descEn: 'Supreme golden pantheon above the clouds!', descZh: '云海之上的黄金神殿巅峰！', bossTitle: '👑 บอส: จตุรเทพโกเลมสุริยันต์', bossTitleEn: '👑 Boss: Celestial Sun Overlord', bossTitleZh: '👑 首领：太阳神魔像天王', skyDay: 0xd97706, skySunset: 0x78350f, grassColor: 0xfde047, foliageColor: 0x38bdf8, golemBodyColor: 0xb45309, golemEyeColor: 0xffffff, golemName: 'โกเลมเทวะสุริยันต์', golemNameEn: 'Celestial Sun Golem', golemNameZh: '天界太阳神魔像' }
-      \];
+      ];
 
-      const armorSkinsCatalog = \[
+      const armorSkinsCatalog = [
         { id: 'golden_sun', nameTh: '🛡️ เกราะทองคำสุริยันต์', nameEn: '🛡️ Golden Sun Armor', nameZh: '🛡️ 黄金太阳神铠甲', torso: 0xfacc15, arms: 0xf59e0b, legs: 0xb45309, crest: 0xfef08a, bonusAtk: 12, bonusDef: 16, speedMult: 1.08, hex: '#fde047' },
         { id: 'crimson_magma', nameTh: '🔥 เกราะอสูรเพลิงแมกมา', nameEn: '🔥 Crimson Magma Armor', nameZh: '🔥 炼狱熔岩魔甲', torso: 0xdc2626, arms: 0xf97316, legs: 0x7f1d1d, crest: 0xfb923c, bonusAtk: 24, bonusDef: 10, speedMult: 1.10, hex: '#f97316' },
         { id: 'glacia_frost', nameTh: '❄️ เกราะน้ำแข็งนิรันดร์', nameEn: '❄️ Glacia Frost Armor', nameZh: '❄️ 极寒永恒冰甲', torso: 0x38bdf8, arms: 0xe0f2fe, legs: 0x0284c7, crest: 0x7dd3fc, bonusAtk: 10, bonusDef: 22, speedMult: 1.25, hex: '#7dd3fc' },
         { id: 'astral_void', nameTh: '🌌 เกราะดาราจักรทมิฬ', nameEn: '🌌 Astral Void Armor', nameZh: '🌌 星界虚空神甲', torso: 0x9333ea, arms: 0xe879f9, legs: 0x3b0764, crest: 0xf0abfc, bonusAtk: 20, bonusDef: 18, speedMult: 1.18, hex: '#e879f9' }
-      \];
+      ];
 
       const playerState = {
         playerName: 'SkyKnight_TH', stage: 1, maxUnlockedStage: 1, highestStage: 1, cityCycle: 0,
@@ -454,39 +455,39 @@
       function getEffectiveAtk() { return playerState.atk + (playerState.activeArmor ? playerState.activeArmor.bonusAtk : 0); }
       function getEffectiveDef() { return playerState.def + (playerState.activeArmor ? playerState.activeArmor.bonusDef : 0); }
       function getWeaponEvolution(wLvl) {
-        if (wLvl >= 15) return { color: 0xe879f9, emissive: 0x9333ea, scale: 1.42, hexStr: '#e879f9', nameTh: \`มหาศัสตราดาราจักรสีม่วง +${wLvl}\`, nameEn: \`Astral Void Godblade +${wLvl}\`, nameZh: \`星界虚空神剑 +${wLvl}\` };
-        if (wLvl >= 10) return { color: 0xff5722, emissive: 0xdc2626, scale: 1.28, hexStr: '#ff5722', nameTh: \`ดาบอสูรเพลิงแมกมา +${wLvl}\`, nameEn: \`Infernal Magma Blade +${wLvl}\`, nameZh: \`炼狱熔岩魔剑 +${wLvl}\` };
-        if (wLvl >= 5) return { color: 0xfde047, emissive: 0xf59e0b, scale: 1.15, hexStr: '#fde047', nameTh: \`ดาบราชันย์สุริยะสีทอง +${wLvl}\`, nameEn: \`Golden Sun Sovereign Blade +${wLvl}\`, nameZh: \`黄金太阳王圣剑 +${wLvl}\` };
-        return { color: 0x38bdf8, emissive: 0x0284c7, scale: 1.0, hexStr: '#38bdf8', nameTh: \`ดาบเวหาคริสตัลฟ้า +${wLvl}\`, nameEn: \`Azure Aether Skyblade +${wLvl}\`, nameZh: \`苍穹蓝晶圣剑 +${wLvl}\` };
+        if (wLvl >= 15) return { color: 0xe879f9, emissive: 0x9333ea, scale: 1.42, hexStr: '#e879f9', nameTh: `มหาศัสตราดาราจักรสีม่วง +${wLvl}`, nameEn: `Astral Void Godblade +${wLvl}`, nameZh: `星界虚空神剑 +${wLvl}` };
+        if (wLvl >= 10) return { color: 0xff5722, emissive: 0xdc2626, scale: 1.28, hexStr: '#ff5722', nameTh: `ดาบอสูรเพลิงแมกมา +${wLvl}`, nameEn: `Infernal Magma Blade +${wLvl}`, nameZh: `炼狱熔岩魔剑 +${wLvl}` };
+        if (wLvl >= 5) return { color: 0xfde047, emissive: 0xf59e0b, scale: 1.15, hexStr: '#fde047', nameTh: `ดาบราชันย์สุริยะสีทอง +${wLvl}`, nameEn: `Golden Sun Sovereign Blade +${wLvl}`, nameZh: `黄金太阳王圣剑 +${wLvl}` };
+        return { color: 0x38bdf8, emissive: 0x0284c7, scale: 1.0, hexStr: '#38bdf8', nameTh: `ดาบเวหาคริสตัลฟ้า +${wLvl}`, nameEn: `Azure Aether Skyblade +${wLvl}`, nameZh: `苍穹蓝晶圣剑 +${wLvl}` };
       }
       function arePreBeaconQuestsComplete() { return !!(playerState.quests.talkedEldrin && playerState.quests.collectedShards && playerState.quests.defeatedGolems); }
       function isAllQuestsComplete() { return !!(arePreBeaconQuestsComplete() && playerState.quests.activatedBeacon); }
       function getStageThemeByNumber(stageNum) {
-        const stg = Math.max(1, stageNum || 1), base = stageThemes\[(stg - 1) % stageThemes.length\], cycleIdx = Math.floor((stg - 1) / 7), bossCnt = Math.min(14, stg);
-        if (stg <= 7) return Object.assign({}, base, { bossTitle: \`${base.bossTitle} x${bossCnt}\`, bossTitleEn: \`${base.bossTitleEn} x${bossCnt}\`, bossTitleZh: \`${base.bossTitleZh} x${bossCnt}\` });
+        const stg = Math.max(1, stageNum || 1), base = stageThemes[(stg - 1) % stageThemes.length], cycleIdx = Math.floor((stg - 1) / 7), bossCnt = Math.min(14, stg);
+        if (stg <= 7) return Object.assign({}, base, { bossTitle: `${base.bossTitle} x${bossCnt}`, bossTitleEn: `${base.bossTitleEn} x${bossCnt}`, bossTitleZh: `${base.bossTitleZh} x${bossCnt}` });
         return Object.assign({}, base, {
           stage: stg,
-          name: \`ด่านที่ ${stg} \[ผังเมืองยุคที่ ${cycleIdx + 1}\]: ${base.name.replace(/^ด่านที่\\s\*\\d+:\\s\*/, '')}\`,
-          nameEn: \`Stage ${stg} \[City Mk.${cycleIdx + 1}\]: ${base.nameEn.replace(/^Stage\\s\*\\d+:\\s\*/, '')}\`,
-          nameZh: \`第${stg}关 \[第${cycleIdx + 1}代布局\]：${base.nameZh.replace(/^第\\d+关：/, '')}\`,
-          shortTitle: \`ภารกิจด่านที่ ${stg} (ยุคที่ ${cycleIdx + 1})\`, shortTitleEn: \`Stage ${stg} Quests (Mk.${cycleIdx + 1})\`, shortTitleZh: \`第${stg}关任务 (第${cycleIdx + 1}代)\`,
-          bossTitle: \`👑 มหาบอสยักษ์ x${bossCnt}\`, bossTitleEn: \`👑 Colossal Bosses x${bossCnt}\`, bossTitleZh: \`👑 巨型魔像霸主 x${bossCnt}\`
+          name: `ด่านที่ ${stg} [ผังเมืองยุคที่ ${cycleIdx + 1}]: ${base.name.replace(/^ด่านที่\s*\d+:\s*/, '')}`,
+          nameEn: `Stage ${stg} [City Mk.${cycleIdx + 1}]: ${base.nameEn.replace(/^Stage\s*\d+:\s*/, '')}`,
+          nameZh: `第${stg}关 [第${cycleIdx + 1}代布局]：${base.nameZh.replace(/^第\d+关：/, '')}`,
+          shortTitle: `ภารกิจด่านที่ ${stg} (ยุคที่ ${cycleIdx + 1})`, shortTitleEn: `Stage ${stg} Quests (Mk.${cycleIdx + 1})`, shortTitleZh: `第${stg}关任务 (第${cycleIdx + 1}代)`,
+          bossTitle: `👑 มหาบอสยักษ์ x${bossCnt}`, bossTitleEn: `👑 Colossal Bosses x${bossCnt}`, bossTitleZh: `👑 巨型魔像霸主 x${bossCnt}`
         });
       }
       function getCurrentTheme() { return getStageThemeByNumber(playerState.stage); }
       function calculatePlayerScore() {
         const bestStg = Math.max(playerState.stage, playerState.highestStage || 1);
-        return bestStg \* 1200 + playerState.level \* 280 + playerState.weaponLevel \* 220 + (playerState.totalKillsAllTime || 0) \* 45 + playerState.gold;
+        return bestStg * 1200 + playerState.level * 280 + playerState.weaponLevel * 220 + (playerState.totalKillsAllTime || 0) * 45 + playerState.gold;
       }
       function getLeaderboardEntries() {
-        const defaultRivals = \[
+        const defaultRivals = [
           { name: 'DragonSlayer_CN', stage: 12, level: 18, weapon: 9, score: 21850, isMe: false },
           { name: 'AetherValkyrie', stage: 9, level: 14, weapon: 7, score: 16420, isMe: false },
           { name: 'ZephyrKnight_99', stage: 7, level: 11, weapon: 5, score: 12680, isMe: false },
           { name: 'VoxelMaster_TH', stage: 5, level: 8, weapon: 4, score: 9150, isMe: false },
           { name: 'SkyWalker_01', stage: 3, level: 4, weapon: 2, score: 5240, isMe: false }
-        \];
-        let customList = \[\];
+        ];
+        let customList = [];
         try { const raw = localStorage.getItem(LB_STORAGE_KEY); if (raw) customList = JSON.parse(raw); } catch (e) {}
         const myEntry = { name: playerState.playerName || 'SkyKnight_TH', stage: Math.max(playerState.stage, playerState.highestStage || 1), level: playerState.level, weapon: playerState.weaponLevel, score: calculatePlayerScore(), isMe: true };
         const merged = defaultRivals.concat(customList.filter((c) => c.name !== myEntry.name));
@@ -497,7 +498,7 @@
         const inp = document.getElementById('lb-player-name');
         if (inp && inp.value.trim()) playerState.playerName = inp.value.trim().slice(0, 18);
         try {
-          let customList = \[\];
+          let customList = [];
           const raw = localStorage.getItem(LB_STORAGE_KEY); if (raw) customList = JSON.parse(raw);
           const myName = playerState.playerName;
           customList = customList.filter((c) => c.name !== myName);
@@ -516,9 +517,9 @@
         entries.forEach((item, idx) => {
           const trEl = document.createElement('tr');
           if (item.isMe) trEl.className = 'lb-row-me';
-          const medal = idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : \`${idx + 1}\`;
+          const medal = idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : `${idx + 1}`;
           const youTag = item.isMe ? tr(' (คุณ)', ' (YOU)', ' (你)') : '';
-          trEl.innerHTML = \`<td>${medal}</td><td>${item.name}${youTag}</td><td>${tr('ด่าน', 'Stage', '第')} ${item.stage}</td><td>Lv.${item.level} / +${item.weapon}</td><td style="text-align: right; font-variant-numeric: tabular-nums;">${item.score.toLocaleString()}</td>\`;
+          trEl.innerHTML = `<td>${medal}</td><td>${item.name}${youTag}</td><td>${tr('ด่าน', 'Stage', '第')} ${item.stage}</td><td>Lv.${item.level} / +${item.weapon}</td><td style="text-align: right; font-variant-numeric: tabular-nums;">${item.score.toLocaleString()}</td>`;
           tbody.appendChild(trEl);
         });
       }
@@ -578,9 +579,9 @@
       const d = 88; sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d; sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
       scene.add(sunLight);
 
-      const sharedBoxGeo = new THREE.BoxGeometry(1, 1, 1), matCache = new Map(), dynamicGrassMats = \[\], dynamicFoliageMats = \[\];
+      const sharedBoxGeo = new THREE.BoxGeometry(1, 1, 1), matCache = new Map(), dynamicGrassMats = [], dynamicFoliageMats = [];
       function getVoxelMat(color, opts = {}) {
-        const key = \`${color}\_${opts.emissive || 0}\_${opts.emissiveIntensity || 0}\_${opts.opacity || 1}\`;
+        const key = `${color}_${opts.emissive || 0}_${opts.emissiveIntensity || 0}_${opts.opacity || 1}`;
         if (!opts.dynamic && matCache.has(key)) return matCache.get(key);
         const m = new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.1, emissive: opts.emissive || 0x000000, emissiveIntensity: opts.emissiveIntensity || 0, transparent: !!opts.transparent, opacity: opts.opacity !== undefined ? opts.opacity : 1.0 });
         if (!opts.dynamic) matCache.set(key, m);
@@ -593,7 +594,7 @@
         return mesh;
       }
 
-      const walkableSurfaces = \[\], permanentObstacles = \[\], dynamicCityObstacles = \[\];
+      const walkableSurfaces = [], permanentObstacles = [], dynamicCityObstacles = [];
       function registerSurface(minX, maxX, minZ, maxZ, topY) { walkableSurfaces.push({ minX, maxX, minZ, maxZ, topY }); }
       function registerObstacle(cx, cz, hw, hd, maxY = 8.0, isDyn = false) { (isDyn ? dynamicCityObstacles : permanentObstacles).push({ minX: cx - hw, maxX: cx + hw, minZ: cz - hd, maxZ: cz + hd, maxY }); }
       function resolveObstacleCollisions(pos, radius = 0.72) {
@@ -601,18 +602,18 @@
         const allObs = permanentObstacles.concat(dynamicCityObstacles);
         for (let pass = 0; pass < 2; pass++) {
           for (let i = 0; i < allObs.length; i++) {
-            const ob = allObs\[i\]; if (pos.y >= ob.maxY) continue;
+            const ob = allObs[i]; if (pos.y >= ob.maxY) continue;
             const cx = Math.max(ob.minX, Math.min(pos.x, ob.maxX)), cz = Math.max(ob.minZ, Math.min(pos.z, ob.maxZ));
-            const dx = pos.x - cx, dz = pos.z - cz, dSq = dx \* dx + dz \* dz;
-            if (dSq < radius \* radius) {
-              if (dSq > 0.00001) { const dist = Math.sqrt(dSq); pos.x += (dx / dist) \* (radius - dist); pos.z += (dz / dist) \* (radius - dist); }
+            const dx = pos.x - cx, dz = pos.z - cz, dSq = dx * dx + dz * dz;
+            if (dSq < radius * radius) {
+              if (dSq > 0.00001) { const dist = Math.sqrt(dSq); pos.x += (dx / dist) * (radius - dist); pos.z += (dz / dist) * (radius - dist); }
               else pos.x = ob.minX - radius;
             }
           }
         }
       }
 
-      const skyZones = \[
+      const skyZones = [
         { name: '☁️ จัตุรัสกลางเวหา (Central Sky Plaza)', nameEn: '☁️ Central Sky Plaza', nameZh: '☁️ 中央天空广场', x: 0, z: 0, radius: 22, color: '#38bdf8' },
         { name: '⚒️ เกาะโรงตีเหล็กริเว็ต (Forge Island)', nameEn: '⚒️ Rivet Forge Island', nameZh: '⚒️ 铆钉铁匠浮岛', x: -34, z: 0, radius: 14, color: '#f59e0b' },
         { name: '💎 เกาะวิหารคริสตัล (Crystal Sanctum)', nameEn: '💎 Crystal Sanctum Island', nameZh: '💎 水晶圣殿浮岛', x: 0, z: -36, radius: 15, color: '#a855f7' },
@@ -621,19 +622,19 @@
         { name: '⚔️ ลานประลองศิลาโบราณ (Ancient Arena)', nameEn: '⚔️ Ancient Golem Arena', nameZh: '⚔️ 远古巨石竞技场', x: -34, z: -36, radius: 16, color: '#ef4444' },
         { name: '🔭 หอดูดาวดาราจักร (Starlight Observatory)', nameEn: '🔭 Starlight Observatory', nameZh: '🔭 星光天文台', x: 34, z: -36, radius: 15, color: '#38bdf8' },
         { name: '⛩️ ป้อมปราการอัศวินทักษิณ (Southern Bastion)', nameEn: '⛩️ Southern Knight Bastion', nameZh: '⛩️ 南方骑士堡垒', x: -34, z: 34, radius: 15, color: '#eab308' }
-      \];
+      ];
 
       function createFloatingIsland(cx, cy, cz, w, d, grassCol, rockCol) {
         const g = new THREE.Group(), top = createVoxelBox(w, 1.5, d, grassCol, cx, cy - 0.75, cz, { dynamic: true });
         dynamicGrassMats.push(top.material); g.add(top);
         registerSurface(cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2, cy);
-        for (let i = 1; i <= 4; i++) { const s = Math.pow(0.76, i); g.add(createVoxelBox(w \* s, 2.2, d \* s, rockCol, cx, cy - 1.5 - (i - 0.5) \* 2.2, cz, { castShadow: false })); }
-        g.add(createVoxelBox(w \* 0.2, 3.5, d \* 0.2, 0x38bdf8, cx, cy - 11.2, cz, { emissive: 0x0284c7, emissiveIntensity: 0.7, castShadow: false }));
+        for (let i = 1; i <= 4; i++) { const s = Math.pow(0.76, i); g.add(createVoxelBox(w * s, 2.2, d * s, rockCol, cx, cy - 1.5 - (i - 0.5) * 2.2, cz, { castShadow: false })); }
+        g.add(createVoxelBox(w * 0.2, 3.5, d * 0.2, 0x38bdf8, cx, cy - 11.2, cz, { emissive: 0x0284c7, emissiveIntensity: 0.7, castShadow: false }));
         scene.add(g);
       }
       function createSkyBridge(x1, z1, x2, z2, y, w) {
         const dx = x2 - x1, dz = z2 - z1, steps = Math.ceil(Math.hypot(dx, dz) / 2);
-        for (let i = 0; i <= steps; i++) { const t = i / steps; scene.add(createVoxelBox(Math.abs(dx) > Math.abs(dz) ? 1.8 : w, 0.5, Math.abs(dz) > Math.abs(dx) ? 1.8 : w, 0x92400e, x1 + dx \* t, y - 0.25, z1 + dz \* t, { castShadow: false })); }
+        for (let i = 0; i <= steps; i++) { const t = i / steps; scene.add(createVoxelBox(Math.abs(dx) > Math.abs(dz) ? 1.8 : w, 0.5, Math.abs(dz) > Math.abs(dx) ? 1.8 : w, 0x92400e, x1 + dx * t, y - 0.25, z1 + dz * t, { castShadow: false })); }
         registerSurface(Math.min(x1, x2) - w / 2, Math.max(x1, x2) + w / 2, Math.min(z1, z2) - w / 2, Math.max(z1, z2) + w / 2, y);
       }
 
@@ -768,13 +769,13 @@
         }
       }
 
-      const armorPickups = \[\], armorSpawnCoords = \[\[7, -8\], \[-8, 11\], \[-29, -3\], \[30, 5\], \[0, -29\], \[5, 31\], \[-32, -31\], \[31, -33\], \[-31, 32\]\];
+      const armorPickups = [], armorSpawnCoords = [[7, -8], [-8, 11], [-29, -3], [30, 5], [0, -29], [5, 31], [-32, -31], [31, -33], [-31, 32]];
       function spawnRandomArmorPickups(count = 3) {
         armorPickups.forEach((ap) => scene.remove(ap.mesh)); armorPickups.length = 0;
         const pool = armorSpawnCoords.slice();
-        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() \* (i + 1)); const t = pool\[i\]; pool\[i\] = pool\[j\]; pool\[j\] = t; }
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
         for (let i = 0; i < Math.min(count, pool.length); i++) {
-          const \[ax, az\] = pool\[i\], skin = armorSkinsCatalog\[Math.floor(Math.random() \* armorSkinsCatalog.length)\], pos = new THREE.Vector3(ax, 1.3, az);
+          const [ax, az] = pool[i], skin = armorSkinsCatalog[Math.floor(Math.random() * armorSkinsCatalog.length)], pos = new THREE.Vector3(ax, 1.3, az);
           resolveObstacleCollisions(pos, 1.2);
           const g = new THREE.Group();
           g.add(createVoxelBox(0.95, 1.05, 0.65, skin.torso, 0, 0.2, 0, { emissive: skin.torso, emissiveIntensity: 0.75 }), createVoxelBox(0.42, 0.35, 0.48, skin.arms, -0.62, 0.52, 0, { emissive: skin.crest, emissiveIntensity: 0.8 }), createVoxelBox(0.42, 0.35, 0.48, skin.arms, 0.62, 0.52, 0, { emissive: skin.crest, emissiveIntensity: 0.8 }), createVoxelBox(0.55, 0.45, 0.55, skin.crest, 0, 0.95, 0, { emissive: skin.crest, emissiveIntensity: 0.9 }));
@@ -785,14 +786,14 @@
         playerState.activeArmor = skin; playerState.armorTimer = 45.0;
         applyArmorSkinVisuals(); AudioEngine.playSfx('upgrade'); showHeroCardBriefly(3500); updateHUD(false);
         spawnVoxelBurst(playerObj.position.clone(), skin.torso, 24);
-        spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.4, 0)), \`${tr(skin.nameTh, skin.nameEn, skin.nameZh)}! (45s)\`, skin.hex);
+        spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.4, 0)), `${tr(skin.nameTh, skin.nameEn, skin.nameZh)}! (45s)`, skin.hex);
         unlockY8Achievement('Mythic Armored', 'Equip a temporary mythic armor skin from an item drop.');
       }
       function applyWeaponEvolutionVisuals() {
         const evo = getWeaponEvolution(playerState.weaponLevel), blade = playerObj.userData.swordBlade;
         if (blade) {
           blade.material.color.setHex(evo.color); blade.material.emissive.setHex(evo.emissive);
-          blade.scale.set(0.14 \* evo.scale, 1.78 \* evo.scale, 0.26 \* evo.scale); blade.position.y = 0.29 + (1.78 \* evo.scale) \* 0.5;
+          blade.scale.set(0.14 * evo.scale, 1.78 * evo.scale, 0.26 * evo.scale); blade.position.y = 0.29 + (1.78 * evo.scale) * 0.5;
         }
         swordRingMat.color.setHex(evo.color);
       }
@@ -826,7 +827,7 @@
         } else grantStandardBonusFallback();
       }
 
-      const npcs = \[\];
+      const npcs = [];
       function spawnNPC(nameTh, nameEn, nameZh, role, x, z, colors, dlgGen) {
         const mesh = createVoxelCharacter(colors); mesh.position.set(x, 0, z);
         const marker = createVoxelBox(0.35, 0.35, 0.35, 0xfacc15, 0, 3.55, 0, { emissive: 0xf59e0b, emissiveIntensity: 0.85 });
@@ -836,37 +837,37 @@
       spawnNPC('ผู้บัญชาการเอลดริน', 'Commander Eldrin', '埃尔德林指挥官', 'Leader', -4.5, -3.5, { legs: 0x334155, torso: 0xf59e0b, head: 0xfde68a, arms: 0xfbbf24 }, () => ({
         speaker: tr('ผู้บัญชาการเอลดริน', 'Commander Eldrin', '埃尔德林指挥官'),
         text: playerState.beaconActive
-          ? tr(\`เสาสัญญาณเปิดแล้ว! เดินไปขึ้นยานที่ท่าเรือตะวันออกเพื่อไปด่านที่ ${playerState.stage + 1}!\`, \`Sky Beacon active! Walk to East Dock for Stage ${playerState.stage + 1}!\`, \`信标已点亮！前往东方码头前往第 ${playerState.stage + 1} 关！\`)
-          : tr(\`ยินดีต้อนรับสู่ ${getCurrentTheme().name}! จงเก็บผลึก ${playerState.totalShards} ชิ้น ปราบโกเลม ${playerState.golemGoal} ตัว และตามหาชุดเกราะอัศวิน 45s!\`, \`Welcome to ${getCurrentTheme().nameEn}! Collect ${playerState.totalShards} Shards & defeat ${playerState.golemGoal} Golems!\`, \`欢迎来到${getCurrentTheme().nameZh}！收集 ${playerState.totalShards} 颗水晶并击败 ${playerState.golemGoal} 只魔像！\`),
-        actions: \[
+          ? tr(`เสาสัญญาณเปิดแล้ว! เดินไปขึ้นยานที่ท่าเรือตะวันออกเพื่อไปด่านที่ ${playerState.stage + 1}!`, `Sky Beacon active! Walk to East Dock for Stage ${playerState.stage + 1}!`, `信标已点亮！前往东方码头前往第 ${playerState.stage + 1} 关！`)
+          : tr(`ยินดีต้อนรับสู่ ${getCurrentTheme().name}! จงเก็บผลึก ${playerState.totalShards} ชิ้น ปราบโกเลม ${playerState.golemGoal} ตัว และตามหาชุดเกราะอัศวิน 45s!`, `Welcome to ${getCurrentTheme().nameEn}! Collect ${playerState.totalShards} Shards & defeat ${playerState.golemGoal} Golems!`, `欢迎来到${getCurrentTheme().nameZh}！收集 ${playerState.totalShards} 颗水晶并击败 ${playerState.golemGoal} 只魔像！`),
+        actions: [
           { label: tr('✨ ฟื้นฟู HP/MP เต็ม & เซฟเกม', '✨ Full Heal & Save', '✨ 回满状态并保存'), fn: () => { playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp; hasExplicitSaveSession = true; AudioEngine.playSfx('heal'); updateHUD(true); closeDialogue(); } },
           { label: tr('รับทราบ!', 'Understood!', '明白！'), secondary: true, fn: closeDialogue }
-        \]
+        ]
       }));
       spawnNPC('ช่างตีเหล็กริเว็ต', 'Blacksmith Rivet', '铁匠里维特', 'Blacksmith', -31, -2, { legs: 0x451a03, torso: 0xd97706, head: 0xfed7aa, arms: 0xb45309 }, () => {
-        const cost = playerState.weaponLevel \* 80;
+        const cost = playerState.weaponLevel * 80;
         return {
           speaker: tr('ช่างตีเหล็กริเว็ต', 'Blacksmith Rivet', '铁匠里维特'),
           text: tr('ตีบวกดาบถึง +5 เปลี่ยนเป็นดาบสีทอง และ +10 เป็นดาบแมกมา! หรือสุ่มสวมชุดเกราะ 45 วินาทีได้นะ!', 'Upgrade to +5 for Golden Blade, +10 for Magma Blade, or equip a 45s Armor Skin!', '强化至 +5 解锁黄金剑，+10 解锁熔岩剑！'),
-          actions: \[
-            { label: tr(\`⚒️ ตีบวกดาบ +${playerState.weaponLevel + 1} (${cost}G)\`, \`⚒️ Upgrade Blade +${playerState.weaponLevel + 1} (${cost}G)\`, \`⚒️ 强化圣剑 +${playerState.weaponLevel + 1} (${cost}G)\`), fn: () => {
+          actions: [
+            { label: tr(`⚒️ ตีบวกดาบ +${playerState.weaponLevel + 1} (${cost}G)`, `⚒️ Upgrade Blade +${playerState.weaponLevel + 1} (${cost}G)`, `⚒️ 强化圣剑 +${playerState.weaponLevel + 1} (${cost}G)`), fn: () => {
               if (playerState.gold >= cost) {
                 playerState.gold -= cost; playerState.weaponLevel += 1; playerState.atk += 9;
                 applyWeaponEvolutionVisuals(); AudioEngine.playSfx('upgrade'); updateHUD(true); showHeroCardBriefly(3500);
                 const evo = getWeaponEvolution(playerState.weaponLevel);
                 spawnVoxelBurst(playerObj.position.clone(), evo.color, 20);
-                spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), \`⚔️ ${tr(evo.nameTh, evo.nameEn, evo.nameZh)}!\`, evo.hexStr);
+                spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), `⚔️ ${tr(evo.nameTh, evo.nameEn, evo.nameZh)}!`, evo.hexStr);
                 unlockY8Achievement('Blade Master', 'Perform a multi-hit sword combo and upgrade your blade.');
                 openDialogue(npcs[1]);
               } else { AudioEngine.playSfx('hit'); spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3, 0)), tr('ทองไม่พอ!', 'Not enough Gold!', '金币不足！'), '#ef4444'); }
             } },
             { label: tr('🛡️ สุ่มสวมชุดเกราะ 45s (50G)', '🛡️ Equip Random 45s Armor (50G)', '🛡️ 随机穿戴 45秒神甲 (50G)'), fn: () => {
-              if (playerState.gold >= 50) { playerState.gold -= 50; equipTemporaryArmorSkin(armorSkinsCatalog\[Math.floor(Math.random() \* armorSkinsCatalog.length)\]); closeDialogue(); }
+              if (playerState.gold >= 50) { playerState.gold -= 50; equipTemporaryArmorSkin(armorSkinsCatalog[Math.floor(Math.random() * armorSkinsCatalog.length)]); closeDialogue(); }
               else { AudioEngine.playSfx('hit'); spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3, 0)), tr('ทองไม่พอ!', 'Not enough Gold!', '金币不足！'), '#ef4444'); }
             } },
             { label: tr('🎁 โบนัสทองฟรี (+200G)', '🎁 Free +200G', '🎁 免费领 +200G'), fn: () => { claimBonusGoldReward(); openDialogue(npcs[1]); } },
             { label: tr('ปิด', 'Close', '关闭'), secondary: true, fn: closeDialogue }
-          \]
+          ]
         };
       });
       spawnNPC('นักปราชญ์ไลร่า', 'Scholar Lyra', '星界学者莱拉', 'Scholar', 3.5, -32, { legs: 0x4c1d95, torso: 0x8b5cf6, head: 0xfde68a, arms: 0xa78bfa }, () => ({
@@ -875,37 +876,37 @@
           ? tr('เปิดเสาสัญญาณครบ 4/4 แล้ว! เดินตามเส้นสีเขียวไปขึ้นยานที่ท่าเรือตะวันออกได้เลย!', 'Beacon active (4/4)! Follow the green line to East Airship Dock!', '信标已激活！请前往东方码头登船！')
           : arePreBeaconQuestsComplete()
           ? tr('ภารกิจ 3 ข้อแรกครบแล้ว! กดเปิดเสาสัญญาณเวหาด้านล่างได้เลย!', 'All 3 quests complete! Activate the Sky Beacon below!', '前3项任务已完成！点击下方激活信标！')
-          : tr(\`ต้องทำภารกิจ 3 ข้อแรกให้ครบก่อน: คุยเอลดริน, ผลึก (${playerState.shards}/${playerState.totalShards}), โกเลม (${playerState.golemsDefeated}/${playerState.golemGoal})\`, \`Complete 3 quests first: Eldrin, Shards (${playerState.shards}/${playerState.totalShards}), Golems (${playerState.golemsDefeated}/${playerState.golemGoal})\`, \`请先完成前3项任务\`),
-        actions: \[
-          ...(arePreBeaconQuestsComplete() && !playerState.beaconActive ? \[{ label: tr('🌟 เปิดเสาสัญญาณเวหา', '🌟 Activate Sky Beacon', '🌟 激活天空信标'), fn: () => { activateSkyBeacon(); openDialogue(npcs[2]); } }\] : \[\]),
+          : tr(`ต้องทำภารกิจ 3 ข้อแรกให้ครบก่อน: คุยเอลดริน, ผลึก (${playerState.shards}/${playerState.totalShards}), โกเลม (${playerState.golemsDefeated}/${playerState.golemGoal})`, `Complete 3 quests first: Eldrin, Shards (${playerState.shards}/${playerState.totalShards}), Golems (${playerState.golemsDefeated}/${playerState.golemGoal})`, `请先完成前3项任务`),
+        actions: [
+          ...(arePreBeaconQuestsComplete() && !playerState.beaconActive ? [{ label: tr('🌟 เปิดเสาสัญญาณเวหา', '🌟 Activate Sky Beacon', '🌟 激活天空信标'), fn: () => { activateSkyBeacon(); openDialogue(npcs[2]); } }] : []),
           { label: tr('ปิด', 'Close', '关闭'), secondary: true, fn: closeDialogue }
-        \]
+        ]
       }));
       spawnNPC('กัปตันเรือเหาะวารอน', 'Captain Varon', '瓦隆船长', 'Captain', 35, 2.5, { legs: 0x064e3b, torso: 0x10b981, head: 0xfde68a, arms: 0x34d399 }, () => ({
         speaker: tr('กัปตันเรือเหาะวารอน', 'Captain Varon', '瓦隆船长'),
-        text: isAllQuestsComplete() ? tr(\`พร้อมบินสู่ด่านที่ ${playerState.stage + 1} เลยไหม?\`, \`Ready to fly to Stage ${playerState.stage + 1}?\`, \`准备飞往第 ${playerState.stage + 1} 关吗？\`) : tr('ต้องทำภารกิจให้ครบ 4/4 ข้อก่อน จึงจะขึ้นยานได้!', 'Complete all 4/4 quests first!', '请先完成全部 4/4 任务！'),
-        actions: \[
-          ...(isAllQuestsComplete() ? \[{ label: tr(\`🚢 ขึ้นยานไปด่านที่ ${playerState.stage + 1}\`, \`🚢 Board Airship to Stage ${playerState.stage + 1}\`, \`🚢 登船前往第 ${playerState.stage + 1} 关\`), fn: () => { closeDialogue(); launchNextStageAirship(); } }\] : \[\]),
+        text: isAllQuestsComplete() ? tr(`พร้อมบินสู่ด่านที่ ${playerState.stage + 1} เลยไหม?`, `Ready to fly to Stage ${playerState.stage + 1}?`, `准备飞往第 ${playerState.stage + 1} 关吗？`) : tr('ต้องทำภารกิจให้ครบ 4/4 ข้อก่อน จึงจะขึ้นยานได้!', 'Complete all 4/4 quests first!', '请先完成全部 4/4 任务！'),
+        actions: [
+          ...(isAllQuestsComplete() ? [{ label: tr(`🚢 ขึ้นยานไปด่านที่ ${playerState.stage + 1}`, `🚢 Board Airship to Stage ${playerState.stage + 1}`, `🚢 登船前往第 ${playerState.stage + 1} 关`), fn: () => { closeDialogue(); launchNextStageAirship(); } }] : []),
           { label: tr('ปิด', 'Close', '关闭'), secondary: true, fn: closeDialogue }
-        \]
+        ]
       }));
       npcs.push({ nameTh: 'เสาสัญญาณเวหา', nameEn: 'North Sky Beacon', nameZh: '北方天空信标', role: 'BeaconTower', mesh: beaconGroup, marker: beaconCrystal, x: 0, z: -32.2, dlgGenerator: () => npcs[2].dlgGenerator() });
       npcs.push({ nameTh: 'ฐานขึ้นยานเรือเหาะ', nameEn: 'Airship Boarding Pad', nameZh: '飞空艇登船台', role: 'BoardingPad', mesh: boardingPadGroup, marker: boardingPadRing, x: 38.5, z: 0, dlgGenerator: () => npcs[3].dlgGenerator() });
 
-      const shardList = \[\], shardCandidatePool = \[\[9,9\], \[-11,8\], \[11,-14\], \[-13,-14\], \[0,13\], \[14,4\], \[-14,-5\], \[-30,7\], \[-40,6\], \[-28,-7\], \[-7,-41\], \[7,-41\], \[-8,-29\], \[8,-29\], \[31,-7\], \[31,7\], \[0,38\], \[-6,29\], \[6,29\], \[-34,-39\], \[-29,-31\], \[29,-31\], \[-30,38\]\];
+      const shardList = [], shardCandidatePool = [[9,9], [-11,8], [11,-14], [-13,-14], [0,13], [14,4], [-14,-5], [-30,7], [-40,6], [-28,-7], [-7,-41], [7,-41], [-8,-29], [8,-29], [31,-7], [31,7], [0,38], [-6,29], [6,29], [-34,-39], [-29,-31], [29,-31], [-30,38]];
       function spawnStageShards() {
         shardList.forEach((s) => scene.remove(s.mesh)); shardList.length = 0;
         const pool = shardCandidatePool.slice();
-        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() \* (i + 1)); const t = pool\[i\]; pool\[i\] = pool\[j\]; pool\[j\] = t; }
+        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
         for (let i = 0; i < Math.min(pool.length, playerState.totalShards); i++) {
-          const \[bx, bz\] = pool\[i\], pos = new THREE.Vector3(bx, 1.3, bz);
+          const [bx, bz] = pool[i], pos = new THREE.Vector3(bx, 1.3, bz);
           resolveObstacleCollisions(pos, 1.1);
           const mesh = createVoxelBox(0.75, 1.35, 0.75, 0x38bdf8, pos.x, 1.3, pos.z, { emissive: 0x0284c7, emissiveIntensity: 0.9 });
           scene.add(mesh); shardList.push({ mesh, x: pos.x, z: pos.z, collected: false });
         }
       }
 
-      const enemies = \[\], enemySpawnPool = \[
+      const enemies = [], enemySpawnPool = [
         { x: -7, z: 7, canBeBoss: false, patrolCenter: false }, { x: 11, z: 9, canBeBoss: true, patrolCenter: true },
         { x: 8, z: -3, canBeBoss: false, patrolCenter: true }, { x: -12, z: -3, canBeBoss: true, patrolCenter: true },
         { x: 4, z: -13, canBeBoss: false, patrolCenter: false }, { x: -5, z: 13, canBeBoss: false, patrolCenter: true },
@@ -916,7 +917,7 @@
         { x: -30, z: -32, canBeBoss: false, patrolCenter: false }, { x: -34, z: -36, canBeBoss: true, patrolCenter: false },
         { x: 28, z: -30, canBeBoss: true, patrolCenter: false }, { x: 39, z: -30, canBeBoss: false, patrolCenter: false },
         { x: -29, z: 31, canBeBoss: true, patrolCenter: false }, { x: -39, z: 28, canBeBoss: false, patrolCenter: false }
-      \];
+      ];
       function createGolemMesh(bodyCol, eyeCol, isBoss = false, bossScale = 1.85) {
         const g = new THREE.Group();
         const legL = createVoxelBox(0.65, 1.0, 0.65, 0x334155, -0.45, 0.5, 0), legR = createVoxelBox(0.65, 1.0, 0.65, 0x334155, 0.45, 0.5, 0);
@@ -934,17 +935,17 @@
       }
       function spawnStageEnemies() {
         enemies.forEach((en) => scene.remove(en.mesh)); enemies.length = 0;
-        const stg = playerState.stage, theme = getCurrentTheme(), stageScale = 1 + (stg - 1) \* 0.45 + Math.max(0, stg - 7) \* 0.3;
-        const totalGolems = Math.min(enemySpawnPool.length, 9 + (stg - 1) \* 2), maxBosses = Math.min(10, stg), bossSize = Math.min(2.7, 1.85 + (stg - 1) \* 0.085);
+        const stg = playerState.stage, theme = getCurrentTheme(), stageScale = 1 + (stg - 1) * 0.45 + Math.max(0, stg - 7) * 0.3;
+        const totalGolems = Math.min(enemySpawnPool.length, 9 + (stg - 1) * 2), maxBosses = Math.min(10, stg), bossSize = Math.min(2.7, 1.85 + (stg - 1) * 0.085);
         let bossesPlaced = 0;
         for (let i = 0; i < totalGolems; i++) {
-          const sp = enemySpawnPool\[i % enemySpawnPool.length\], isBoss = (sp.canBeBoss || i < maxBosses) && bossesPlaced < maxBosses;
+          const sp = enemySpawnPool[i % enemySpawnPool.length], isBoss = (sp.canBeBoss || i < maxBosses) && bossesPlaced < maxBosses;
           if (isBoss) bossesPlaced++;
           const pos = new THREE.Vector3(sp.x, 0, sp.z); resolveObstacleCollisions(pos, isBoss ? 1.3 : 0.9);
           const bCol = isBoss ? 0x7f1d1d : theme.golemBodyColor, mesh = createGolemMesh(bCol, isBoss ? 0xfacc15 : theme.golemEyeColor, isBoss, bossSize);
           mesh.position.copy(pos); scene.add(mesh);
-          const hp = Math.round(75 \* stageScale \* (isBoss ? 2.6 : 1));
-          enemies.push({ mesh, homeX: pos.x, homeZ: pos.z, patrolCenter: sp.patrolCenter, patrolAngle: Math.random() \* 6.28, isBoss, bossScale: isBoss ? bossSize : 1.0, origBodyCol: bCol, hp, maxHp: hp, atk: Math.round((10 + (stg - 1) \* 5.5) \* (isBoss ? 1.55 : 1)), speed: isBoss ? 2.6 + Math.min(2.2, stg \* 0.16) : 3.2 + Math.min(2.6, stg \* 0.2), hitRadius: isBoss ? 3.2 : 2.25, attackCooldown: 0, hitFlashTimer: 0, slamAnimTimer: 0, dead: false, respawnTimer: 0 });
+          const hp = Math.round(75 * stageScale * (isBoss ? 2.6 : 1));
+          enemies.push({ mesh, homeX: pos.x, homeZ: pos.z, patrolCenter: sp.patrolCenter, patrolAngle: Math.random() * 6.28, isBoss, bossScale: isBoss ? bossSize : 1.0, origBodyCol: bCol, hp, maxHp: hp, atk: Math.round((10 + (stg - 1) * 5.5) * (isBoss ? 1.55 : 1)), speed: isBoss ? 2.6 + Math.min(2.2, stg * 0.16) : 3.2 + Math.min(2.6, stg * 0.2), hitRadius: isBoss ? 3.2 : 2.25, attackCooldown: 0, hitFlashTimer: 0, slamAnimTimer: 0, dead: false, respawnTimer: 0 });
         }
       }
 
@@ -978,7 +979,7 @@
         if (introFlyover.active) finishStartGameFlyover();
         standUpPlayer(); closeDialogue(); document.getElementById('world-map-modal').style.display = 'none';
         playerState.stage = Math.max(1, targetStageNum); playerState.highestStage = Math.max(playerState.highestStage || 1, playerState.stage);
-        playerState.shards = 0; playerState.totalShards = Math.min(14, 5 + Math.floor((playerState.stage - 1) \* 0.75));
+        playerState.shards = 0; playerState.totalShards = Math.min(14, 5 + Math.floor((playerState.stage - 1) * 0.75));
         playerState.golemsDefeated = 0; playerState.golemGoal = 2 + playerState.stage;
         playerState.beaconActive = false; boardingGuidePillar.material.opacity = 0.0;
         playerState.quests = { talkedEldrin: false, collectedShards: false, defeatedGolems: false, activatedBeacon: false };
@@ -997,16 +998,16 @@
         playerState.maxUnlockedStage = Math.max(playerState.maxUnlockedStage || 1, nextStageNum);
         playerState.highestStage = Math.max(playerState.highestStage || 1, nextStageNum);
         const nextTheme = getStageThemeByNumber(nextStageNum);
-        document.getElementById('cutscene-top-text').textContent = tr(\`🚢 อัศวินก้าวขึ้นเรือเหาะ ทะยานสู่ด่านที่ ${nextStageNum}...\`, \`🚢 Knight boarding airship! Soaring to Stage ${nextStageNum}...\`, \`🚢 骑士登上飞空艇！正飞往第 ${nextStageNum} 关...\`);
+        document.getElementById('cutscene-top-text').textContent = tr(`🚢 อัศวินก้าวขึ้นเรือเหาะ ทะยานสู่ด่านที่ ${nextStageNum}...`, `🚢 Knight boarding airship! Soaring to Stage ${nextStageNum}...`, `🚢 骑士登上飞空艇！正飞往第 ${nextStageNum} 关...`);
         document.getElementById('cutscene-bottom-text').textContent = tr(nextTheme.name, nextTheme.nameEn, nextTheme.nameZh);
         cutsceneOverlay.style.display = 'flex';
         airshipGroup.add(playerObj); playerObj.position.set(43.5, 4.6, 0); playerObj.rotation.set(0, Math.PI / 2, 0);
         let flyStep = 0;
         const flyInterval = setInterval(() => {
           flyStep++; airshipGroup.position.x += 1.1; airshipGroup.position.y += 0.45;
-          const u = playerObj.userData; if (u && u.armR) u.armR.rotation.x = -1.3 + Math.sin(flyStep \* 0.4) \* 0.35;
+          const u = playerObj.userData; if (u && u.armR) u.armR.rotation.x = -1.3 + Math.sin(flyStep * 0.4) * 0.35;
           if (flyStep === 25) {
-            playerState.stage = nextStageNum; playerState.shards = 0; playerState.totalShards = Math.min(14, 5 + Math.floor((playerState.stage - 1) \* 0.75));
+            playerState.stage = nextStageNum; playerState.shards = 0; playerState.totalShards = Math.min(14, 5 + Math.floor((playerState.stage - 1) * 0.75));
             playerState.golemsDefeated = 0; playerState.golemGoal = 2 + playerState.stage; playerState.beaconActive = false;
             playerState.quests = { talkedEldrin: false, collectedShards: false, defeatedGolems: false, activatedBeacon: false };
             if (beaconBeam) { scene.remove(beaconBeam); beaconBeam = null; }
@@ -1018,7 +1019,7 @@
             playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp; playerState.inCutscene = false;
             cutsceneOverlay.style.display = 'none'; hasExplicitSaveSession = true; gainExp(150); playerState.gold += 200;
             updateHUD(true); AudioEngine.playSfx('upgrade');
-            spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr(\`🚢 ยินดีต้อนรับสู่ \[ด่าน ${nextStageNum}\]\`, \`🚢 Welcome to \[Stage ${nextStageNum}\]\`, \`🚢 欢迎抵达 \[第${nextStageNum}关\]\`), '#fde047');
+            spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), tr(`🚢 ยินดีต้อนรับสู่ [ด่าน ${nextStageNum}]`, `🚢 Welcome to [Stage ${nextStageNum}]`, `🚢 欢迎抵达 [第${nextStageNum}关]`), '#fde047');
           }
         }, 45);
       }
@@ -1034,7 +1035,7 @@
       let hasExplicitSaveSession = false;
       function updateHUD(autoSave = false) {
         const theme = getCurrentTheme(), evo = getWeaponEvolution(playerState.weaponLevel);
-        document.getElementById('stage-badge').textContent = tr(\`\[ด่าน ${playerState.stage}\]\`, \`\[Stage ${playerState.stage}\]\`, \`\[第${playerState.stage}关\]\`);
+        document.getElementById('stage-badge').textContent = tr(`[ด่าน ${playerState.stage}]`, `[Stage ${playerState.stage}]`, `[第${playerState.stage}关]`);
         document.getElementById('quest-stage-title').textContent = '📜 ' + tr(theme.shortTitle, theme.shortTitleEn, theme.shortTitleZh);
         document.getElementById('hero-title-text').textContent = playerState.activeArmor ? tr(playerState.activeArmor.nameTh, playerState.activeArmor.nameEn, playerState.activeArmor.nameZh) : tr('นักสำรวจเวหา', 'Sky Walker', '苍穹漫步者');
         document.getElementById('hero-lvl-badge').textContent = 'Lv.' + playerState.level;
@@ -1042,7 +1043,7 @@
         document.getElementById('lbl-atk').textContent = tr('โจมตี', 'ATK', '攻击'); document.getElementById('lbl-def').textContent = tr('ป้องกัน', 'DEF', '防御'); document.getElementById('lbl-shard').textContent = tr('ผลึก', 'Shards', '水晶');
         document.getElementById('q-eldrin-text').textContent = tr('คุยกับเอลดริน (จัตุรัสกลาง)', 'Talk to Eldrin', '与埃尔德林对话');
         document.getElementById('q-shards-lbl').textContent = tr('เก็บผลึกเอเธอร์', 'Collect Shards', '收集水晶');
-        document.getElementById('q-golems-lbl').textContent = tr(\`ปราบ${theme.golemName}\`, \`Defeat ${theme.golemNameEn}\`, \`击败${theme.golemNameZh}\`);
+        document.getElementById('q-golems-lbl').textContent = tr(`ปราบ${theme.golemName}`, `Defeat ${theme.golemNameEn}`, `击败${theme.golemNameZh}`);
         document.getElementById('q-beacon-text').textContent = tr('เปิดเสาสัญญาณ (หอคอยเหนือ)', 'Activate Beacon', '激活信标');
         document.getElementById('gold-val').textContent = playerState.gold; document.getElementById('atk-val').textContent = getEffectiveAtk(); document.getElementById('def-val').textContent = getEffectiveDef();
         document.getElementById('shard-val').textContent = playerState.shards + ' / ' + playerState.totalShards; document.getElementById('potion-count').textContent = 'x' + playerState.potions;
@@ -1050,19 +1051,19 @@
         const armorPill = document.getElementById('armor-timer-pill');
         if (playerState.activeArmor && playerState.armorTimer > 0) {
           armorPill.style.display = 'inline-flex';
-          document.getElementById('armor-timer-text').textContent = \`${tr(playerState.activeArmor.nameTh, playerState.activeArmor.nameEn, playerState.activeArmor.nameZh)}: ${Math.ceil(playerState.armorTimer)}s\`;
+          document.getElementById('armor-timer-text').textContent = `${tr(playerState.activeArmor.nameTh, playerState.activeArmor.nameEn, playerState.activeArmor.nameZh)}: ${Math.ceil(playerState.armorTimer)}s`;
         } else armorPill.style.display = 'none';
-        document.getElementById('hp-bar').style.width = Math.max(0, Math.min(100, (playerState.hp / playerState.maxHp) \* 100)) + '%';
-        document.getElementById('mp-bar').style.width = Math.max(0, Math.min(100, (playerState.mp / playerState.maxMp) \* 100)) + '%';
-        document.getElementById('exp-bar').style.width = Math.max(0, Math.min(100, (playerState.exp / playerState.nextExp) \* 100)) + '%';
+        document.getElementById('hp-bar').style.width = Math.max(0, Math.min(100, (playerState.hp / playerState.maxHp) * 100)) + '%';
+        document.getElementById('mp-bar').style.width = Math.max(0, Math.min(100, (playerState.mp / playerState.maxMp) * 100)) + '%';
+        document.getElementById('exp-bar').style.width = Math.max(0, Math.min(100, (playerState.exp / playerState.nextExp) * 100)) + '%';
         document.getElementById('hp-text').textContent = Math.ceil(playerState.hp) + ' / ' + playerState.maxHp;
         document.getElementById('mp-text').textContent = Math.floor(playerState.mp) + ' / ' + playerState.maxMp;
         document.getElementById('exp-text').textContent = playerState.exp + ' / ' + playerState.nextExp;
         document.getElementById('q-shard-count').textContent = Math.min(playerState.totalShards, playerState.shards); document.getElementById('q-shard-goal').textContent = playerState.totalShards;
         document.getElementById('q-golem-count').textContent = Math.min(playerState.golemGoal, playerState.golemsDefeated); document.getElementById('q-golem-goal').textContent = playerState.golemGoal;
-        const qMap = \[\['q-eldrin', playerState.quests.talkedEldrin\], \['q-shards', playerState.quests.collectedShards\], \['q-golems', playerState.quests.defeatedGolems\], \['q-beacon', playerState.quests.activatedBeacon\]\];
+        const qMap = [['q-eldrin', playerState.quests.talkedEldrin], ['q-shards', playerState.quests.collectedShards], ['q-golems', playerState.quests.defeatedGolems], ['q-beacon', playerState.quests.activatedBeacon]];
         let doneCount = 0;
-        qMap.forEach((\[id, done\]) => {
+        qMap.forEach(([id, done]) => {
           const el = document.getElementById(id);
           if (done) { el.classList.add('done'); el.querySelector('.quest-check').textContent = '✓'; doneCount++; }
           else { el.classList.remove('done'); el.querySelector('.quest-check').textContent = ''; }
@@ -1073,7 +1074,7 @@
           const atDock = isPlayerAtAirshipDock(), bBtn = document.getElementById('btn-board-airship');
           bBtn.style.display = atDock ? 'inline-block' : 'none';
           bBtn.textContent = tr('🚢 ขึ้นเรือเหาะไปเมืองใหม่', '🚢 Board Airship', '🚢 搭乘飞空艇');
-          document.getElementById('airship-banner-title').textContent = atDock ? tr(\`🚢 ถึงท่าเรือแล้ว! พร้อมไปด่านที่ ${playerState.stage + 1}!\`, \`🚢 Ready for Stage ${playerState.stage + 1}!\`, \`🚢 准备前往第 ${playerState.stage + 1} 关！\`) : tr('🎉 ภารกิจครบ 4/4! เดินไปท่าเรือเหาะตะวันออก!', '🎉 4/4 Done! Walk to East Airship Dock!', '🎉 4/4 完成！前往东方码头！');
+          document.getElementById('airship-banner-title').textContent = atDock ? tr(`🚢 ถึงท่าเรือแล้ว! พร้อมไปด่านที่ ${playerState.stage + 1}!`, `🚢 Ready for Stage ${playerState.stage + 1}!`, `🚢 准备前往第 ${playerState.stage + 1} 关！`) : tr('🎉 ภารกิจครบ 4/4! เดินไปท่าเรือเหาะตะวันออก!', '🎉 4/4 Done! Walk to East Airship Dock!', '🎉 4/4 完成！前往东方码头！');
           document.getElementById('airship-banner-sub').textContent = tr('เดินตามเส้นประสีเขียวบนเรดาร์ไปยังท่าเรือตะวันออก', 'Follow green radar line to East Dock', '跟随小地图绿线前往码头');
         } else airshipBanner.style.display = 'none';
         if (autoSave && hasExplicitSaveSession) saveGameToStorage(false);
@@ -1082,10 +1083,10 @@
       function gainExp(amount) {
         playerState.exp += amount;
         while (playerState.exp >= playerState.nextExp) {
-          playerState.exp -= playerState.nextExp; playerState.level += 1; playerState.nextExp = Math.floor(playerState.nextExp \* 1.35);
+          playerState.exp -= playerState.nextExp; playerState.level += 1; playerState.nextExp = Math.floor(playerState.nextExp * 1.35);
           playerState.maxHp += 25; playerState.hp = playerState.maxHp; playerState.maxMp += 10; playerState.mp = playerState.maxMp;
           playerState.atk += 5; playerState.def += 2; AudioEngine.playSfx('upgrade'); showHeroCardBriefly(3800);
-          spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), \`🎉 Lv.${playerState.level}!\`, '#fde047');
+          spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 3.2, 0)), `🎉 Lv.${playerState.level}!`, '#fde047');
         }
         updateHUD(true);
       }
@@ -1094,7 +1095,7 @@
       function spawnFloatingText(worldPos, text, color = '#ffffff') {
         const v = worldPos.clone().project(camera); if (v.z > 1) return;
         const div = document.createElement('div'); div.className = 'float-text';
-        div.style.left = ((v.x \* 0.5 + 0.5) \* window.innerWidth) + 'px'; div.style.top = ((-(v.y \* 0.5) + 0.5) \* window.innerHeight) + 'px';
+        div.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px'; div.style.top = ((-(v.y * 0.5) + 0.5) * window.innerHeight) + 'px';
         div.style.color = color; div.textContent = text; floatingContainer.appendChild(div);
         setTimeout(() => div.remove(), 1100);
       }
@@ -1135,9 +1136,9 @@
         for (let sNum = 1; sNum <= maxShow; sNum++) {
           const st = getStageThemeByNumber(sNum), isUnlocked = st.stage <= maxAllowed;
           const card = document.createElement('div'); card.className = 'stage-card' + (st.stage === playerState.stage ? ' active' : '');
-          card.innerHTML = \`<div class="stage-card-top"><span>STAGE ${st.stage}</span><span>${st.stage === playerState.stage ? '📍 CURRENT' : isUnlocked ? '✅ UNLOCKED' : '🔒 LOCKED'}</span></div><div class="stage-card-name">${tr(st.name, st.nameEn, st.nameZh)}</div><div class="stage-card-desc">${tr(st.desc, st.descEn, st.descZh)}</div><div class="stage-card-boss">${tr(st.bossTitle, st.bossTitleEn, st.bossTitleZh)}</div>\`;
+          card.innerHTML = `<div class="stage-card-top"><span>STAGE ${st.stage}</span><span>${st.stage === playerState.stage ? '📍 CURRENT' : isUnlocked ? '✅ UNLOCKED' : '🔒 LOCKED'}</span></div><div class="stage-card-name">${tr(st.name, st.nameEn, st.nameZh)}</div><div class="stage-card-desc">${tr(st.desc, st.descEn, st.descZh)}</div><div class="stage-card-boss">${tr(st.bossTitle, st.bossTitleEn, st.bossTitleZh)}</div>`;
           const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn-warp-stage';
-          btn.textContent = isUnlocked ? tr(\`🚢 ไปด่านที่ ${st.stage}\`, \`🚢 Go to Stage ${st.stage}\`, \`🚢 前往第 ${st.stage} 关\`) : tr(\`🔒 ต้องผ่านด่าน ${st.stage - 1} ก่อน\`, \`🔒 Clear Stage ${st.stage - 1}\`, \`🔒 需先通关第 ${st.stage - 1} 关\`);
+          btn.textContent = isUnlocked ? tr(`🚢 ไปด่านที่ ${st.stage}`, `🚢 Go to Stage ${st.stage}`, `🚢 前往第 ${st.stage} 关`) : tr(`🔒 ต้องผ่านด่าน ${st.stage - 1} ก่อน`, `🔒 Clear Stage ${st.stage - 1}`, `🔒 需先通关第 ${st.stage - 1} 关`);
           btn.addEventListener('click', () => jumpToCampaignStage(st.stage));
           card.appendChild(btn); stageGridList.appendChild(card);
         }
@@ -1170,9 +1171,9 @@
       document.getElementById('btn-sky-tour').addEventListener('click', () => { introFlyover.active = true; introFlyover.startingSweep = false; introTourBar.style.display = 'flex'; });
       document.getElementById('btn-intro-lang').addEventListener('click', () => document.getElementById('btn-lang-toggle').click());
 
-      const camModes = \['standard', 'knight_eye', 'monster_lock', 'sky_high'\];
+      const camModes = ['standard', 'knight_eye', 'monster_lock', 'sky_high'];
       let camModeIdx = 0;
-      function getCurrentCamMode() { return camModes\[camModeIdx\]; }
+      function getCurrentCamMode() { return camModes[camModeIdx]; }
       function getCamModeLabel() {
         const m = getCurrentCamMode();
         if (m === 'knight_eye') return tr('👁️ มุมกล้อง: สายตาอัศวิน', "👁️ Cam: Knight's Eye", '👁️ 视角: 第一人称');
@@ -1194,11 +1195,11 @@
       function updateCurrentZoneBanner() {
         const px = playerObj.position.x, pz = playerObj.position.z;
         let matched = skyZones[0];
-        for (let i = 0; i < skyZones.length; i++) { if (Math.hypot(px - skyZones\[i\].x, pz - skyZones\[i\].z) <= skyZones\[i\].radius) { matched = skyZones\[i\]; break; } }
+        for (let i = 0; i < skyZones.length; i++) { if (Math.hypot(px - skyZones[i].x, pz - skyZones[i].z) <= skyZones[i].radius) { matched = skyZones[i]; break; } }
         document.getElementById('zone-name').textContent = tr(matched.name, matched.nameEn, matched.nameZh);
       }
 
-      const particles = \[\], shockwaves = \[\], sharedRingGeo = new THREE.RingGeometry(0.45, 0.85, 24);
+      const particles = [], shockwaves = [], sharedRingGeo = new THREE.RingGeometry(0.45, 0.85, 24);
       let screenShakeTimer = 0, screenShakeIntensity = 0;
       function triggerScreenShake(intensity = 0.22, duration = 0.18) { screenShakeIntensity = Math.max(screenShakeIntensity, intensity); screenShakeTimer = Math.max(screenShakeTimer, duration); }
       function spawnShockwaveRing(pos, color = 0x38bdf8, maxScale = 3.6, duration = 0.38) {
@@ -1209,9 +1210,9 @@
       }
       function spawnVoxelBurst(pos, color, count = 10, scaleSize = 0.28, speedMult = 1.0) {
         for (let i = 0; i < count; i++) {
-          const s = scaleSize \* (0.75 + Math.random() \* 0.55);
-          const p = createVoxelBox(s, s, s, color, pos.x + (Math.random() - 0.5) \* 0.8, pos.y + 1.0 + Math.random() \* 1.2, pos.z + (Math.random() - 0.5) \* 0.8, { emissive: color, emissiveIntensity: 0.65, castShadow: false });
-          p.userData = { vx: (Math.random() - 0.5) \* 10 \* speedMult, vy: (3.5 + Math.random() \* 6.5) \* speedMult, vz: (Math.random() - 0.5) \* 10 \* speedMult, life: 0.65 + Math.random() \* 0.25 };
+          const s = scaleSize * (0.75 + Math.random() * 0.55);
+          const p = createVoxelBox(s, s, s, color, pos.x + (Math.random() - 0.5) * 0.8, pos.y + 1.0 + Math.random() * 1.2, pos.z + (Math.random() - 0.5) * 0.8, { emissive: color, emissiveIntensity: 0.65, castShadow: false });
+          p.userData = { vx: (Math.random() - 0.5) * 10 * speedMult, vy: (3.5 + Math.random() * 6.5) * speedMult, vz: (Math.random() - 0.5) * 10 * speedMult, life: 0.65 + Math.random() * 0.25 };
           scene.add(p); particles.push(p);
         }
       }
@@ -1220,24 +1221,24 @@
       function renderDeathOverlayText() {
         const isSkyFall = lastDeathReason.isSkyFall, lostGold = playerState.lastLostGold || 0, bestStage = Math.max(playerState.stage, playerState.highestStage || 1);
         document.getElementById('death-title').textContent = isSkyFall ? tr('🤸‍♂️ ตกสวรรค์หัวปักเมฆ!', '🤸‍♂️ Sky-Fall into a Cloud!', '🤸‍♂️ 掉进云朵里啦！') : tr('💀 อัศวินเวหาพ่ายแพ้!', '💀 The Sky Knight Has Fallen!', '💀 天空骑士倒下了！');
-        document.getElementById('death-sub').textContent = tr(\`${lastDeathReason.th} \[สถิติสูงสุด: ด่าน ${bestStage}\] (เสียทอง ${lostGold}G) กดปุ่มสีทองเพื่อชุบชีวิตฟรี + คืนทอง 100%!\`, \`${lastDeathReason.en} \[Best: Stage ${bestStage}\] (Lost ${lostGold}G). Tap Gold Button for Free Revive!\`, \`${lastDeathReason.zh} \[最高：第 ${bestStage} 关\] 点击金色按钮免费复活！\`);
+        document.getElementById('death-sub').textContent = tr(`${lastDeathReason.th} [สถิติสูงสุด: ด่าน ${bestStage}] (เสียทอง ${lostGold}G) กดปุ่มสีทองเพื่อชุบชีวิตฟรี + คืนทอง 100%!`, `${lastDeathReason.en} [Best: Stage ${bestStage}] (Lost ${lostGold}G). Tap Gold Button for Free Revive!`, `${lastDeathReason.zh} [最高：第 ${bestStage} 关] 点击金色按钮免费复活！`);
         document.getElementById('btn-free-revive').textContent = tr('🎁 ชุบชีวิตฟรี + คืนทอง 100% + โบนัส 100G', '🎁 Free Revive + 100% Gold Refund + 100G', '🎁 免费复活 + 100% 返还金币 + 100G');
       }
       function triggerPlayerDeath(reasonTh, reasonEn, reasonZh, isSkyFall = false) {
         if (playerState.isDead || playerState.inCutscene) return;
-        playerState.isDead = true; playerState.\_isFallingAbyss = false; playerState.hp = 0; closeDialogue();
+        playerState.isDead = true; playerState._isFallingAbyss = false; playerState.hp = 0; closeDialogue();
         document.getElementById('death-icon-normal').style.display = isSkyFall ? 'none' : 'block';
         document.getElementById('death-funny-scene').style.display = isSkyFall ? 'block' : 'none';
         if (isSkyFall) { AudioEngine.playSfx('fall_boing'); playerObj.position.set(0, 2.2, 6); playerObj.rotation.x = Math.PI; }
         else { AudioEngine.playSfx('hit'); playerObj.rotation.x = -Math.PI / 2; }
-        const lostGold = Math.floor(playerState.gold \* 0.15);
+        const lostGold = Math.floor(playerState.gold * 0.15);
         playerState.lastLostGold = lostGold; playerState.gold = Math.max(0, playerState.gold - lostGold);
         playerState.highestStage = Math.max(playerState.stage, playerState.highestStage || 1);
         savePlayerToLeaderboard();
         lastDeathReason = { th: reasonTh, en: reasonEn, zh: reasonZh, isSkyFall };
         updateHUD(false); renderDeathOverlayText(); deathOverlay.style.display = 'flex';
       }
-      function standUpPlayer() { playerState.isDead = false; playerState.\_isFallingAbyss = false; playerObj.rotation.x = 0; playerObj.rotation.z = 0; deathOverlay.style.display = 'none'; }
+      function standUpPlayer() { playerState.isDead = false; playerState._isFallingAbyss = false; playerObj.rotation.x = 0; playerObj.rotation.z = 0; deathOverlay.style.display = 'none'; }
       function respawnPlayerAtSanctuary(isFreeBonusRevive = false) {
         standUpPlayer(); playerState.hp = playerState.maxHp; playerState.mp = playerState.maxMp;
         if (isFreeBonusRevive) { playerState.gold += (playerState.lastLostGold || 0) + 100; playerState.potions += 1; playerState.lastLostGold = 0; }
@@ -1267,7 +1268,7 @@
         updateHUD(false);
       }
       document.getElementById('btn-lang-toggle').addEventListener('click', () => {
-        currentLang = supportedLangs\[(supportedLangs.indexOf(currentLang) + 1) % supportedLangs.length\];
+        currentLang = supportedLangs[(supportedLangs.indexOf(currentLang) + 1) % supportedLangs.length];
         try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (e) {}
         applyLanguageUI();
       });
@@ -1286,7 +1287,7 @@
           playerObj.rotation.y = Math.atan2(tdx, tdz);
           if (tDist > 2.3) {
             const step = Math.min(0.65, tDist - 2.1);
-            playerObj.position.x += (tdx / tDist) \* step; playerObj.position.z += (tdz / tDist) \* step;
+            playerObj.position.x += (tdx / tDist) * step; playerObj.position.z += (tdz / tDist) * step;
             resolveObstacleCollisions(playerObj.position, 0.72); resolveCharacterAndGolemCollisions();
           }
         }
@@ -1294,11 +1295,11 @@
         enemies.forEach((en) => {
           if (en.dead) return;
           if (Math.hypot(playerObj.position.x - en.mesh.position.x, playerObj.position.z - en.mesh.position.z) <= (en.isBoss ? 7.8 : 6.2)) {
-            hitAny = true; damageEnemy(en, Math.floor(effAtk \* (1.05 + Math.random() \* 0.25)));
+            hitAny = true; damageEnemy(en, Math.floor(effAtk * (1.05 + Math.random() * 0.25)));
           }
         });
         if (!hitAny) {
-          const slashPos = playerObj.position.clone().add(new THREE.Vector3(Math.sin(playerObj.rotation.y) \* 1.9, 0.4, Math.cos(playerObj.rotation.y) \* 1.9));
+          const slashPos = playerObj.position.clone().add(new THREE.Vector3(Math.sin(playerObj.rotation.y) * 1.9, 0.4, Math.cos(playerObj.rotation.y) * 1.9));
           spawnVoxelBurst(slashPos, evo.color, 6, 0.24, 0.9); spawnShockwaveRing(slashPos, evo.color, 2.2, 0.25);
         }
       }
@@ -1311,13 +1312,13 @@
         const evo = getWeaponEvolution(playerState.weaponLevel), effAtk = getEffectiveAtk();
         spawnVoxelBurst(playerObj.position, evo.color, 20, 0.32, 1.25); spawnShockwaveRing(playerObj.position, 0xa855f7, 7.2, 0.45);
         triggerScreenShake(0.28, 0.22);
-        enemies.forEach((en) => { if (!en.dead && Math.hypot(playerObj.position.x - en.mesh.position.x, playerObj.position.z - en.mesh.position.z) <= (en.isBoss ? 9.2 : 7.8)) damageEnemy(en, Math.floor(effAtk \* 1.95)); });
+        enemies.forEach((en) => { if (!en.dead && Math.hypot(playerObj.position.x - en.mesh.position.x, playerObj.position.z - en.mesh.position.z) <= (en.isBoss ? 9.2 : 7.8)) damageEnemy(en, Math.floor(effAtk * 1.95)); });
         updateHUD(false);
       }
       function damageEnemy(en, dmg) {
         en.hp = Math.max(0, en.hp - dmg); AudioEngine.playSfx('hit');
         const evo = getWeaponEvolution(playerState.weaponLevel), u = en.mesh.userData;
-        if (u && u.hpFill) { const hpRatio = Math.max(0.001, en.hp / en.maxHp); u.hpFill.scale.x = 1.58 \* hpRatio; u.hpFill.position.x = -0.79 \* (1 - hpRatio); }
+        if (u && u.hpFill) { const hpRatio = Math.max(0.001, en.hp / en.maxHp); u.hpFill.scale.x = 1.58 * hpRatio; u.hpFill.position.x = -0.79 * (1 - hpRatio); }
         en.hitFlashTimer = 0.16;
         if (u && u.bodyMat) { u.bodyMat.color.setHex(0xffffff); u.bodyMat.emissive.setHex(0xf97316); u.bodyMat.emissiveIntensity = 0.85; }
         en.mesh.rotation.x = -0.32;
@@ -1325,25 +1326,25 @@
         spawnVoxelBurst(en.mesh.position, 0xef4444, 8, 0.28, 1.1);
         triggerScreenShake(en.isBoss ? 0.26 : 0.16, 0.14);
         const kdx = en.mesh.position.x - playerObj.position.x, kdz = en.mesh.position.z - playerObj.position.z, kLen = Math.hypot(kdx, kdz) || 1;
-        en.mesh.position.x += (kdx / kLen) \* (en.isBoss ? 0.24 : 0.62); en.mesh.position.z += (kdz / kLen) \* (en.isBoss ? 0.24 : 0.62);
+        en.mesh.position.x += (kdx / kLen) * (en.isBoss ? 0.24 : 0.62); en.mesh.position.z += (kdz / kLen) * (en.isBoss ? 0.24 : 0.62);
         resolveObstacleCollisions(en.mesh.position, en.isBoss ? 1.25 : 0.85);
         if (en.hp <= 0) {
           en.dead = true; en.respawnTimer = en.isBoss ? 16 : 10; en.mesh.visible = false; en.mesh.rotation.x = 0; AudioEngine.playSfx('kill');
           spawnVoxelBurst(en.mesh.position, 0xfacc15, en.isBoss ? 18 : 10, 0.35, 1.5);
           spawnShockwaveRing(en.mesh.position, 0xfde047, en.isBoss ? 7.5 : 5.2, 0.48);
-          const goldGain = (en.isBoss ? 110 : 35) + playerState.stage \* 15, expGain = (en.isBoss ? 120 : 45) + playerState.stage \* 15;
+          const goldGain = (en.isBoss ? 110 : 35) + playerState.stage * 15, expGain = (en.isBoss ? 120 : 45) + playerState.stage * 15;
           playerState.gold += goldGain; playerState.golemsDefeated += 1; playerState.totalKillsAllTime = (playerState.totalKillsAllTime || 0) + 1;
           if (playerState.golemsDefeated >= playerState.golemGoal) playerState.quests.defeatedGolems = true;
           unlockY8Achievement('First Blood in the Sky', 'Defeat your first enemy minion on the floating island.');
           if (en.isBoss) unlockY8Achievement('Golem Slayer', 'Defeat a colossal Ancient Stone Golem boss.');
-          spawnFloatingText(en.mesh.position.clone().add(new THREE.Vector3(0, 3.9, 0)), \`💥 +${goldGain}G | +${expGain}EXP\`, '#fde047');
+          spawnFloatingText(en.mesh.position.clone().add(new THREE.Vector3(0, 3.9, 0)), `💥 +${goldGain}G | +${expGain}EXP`, '#fde047');
           gainExp(expGain);
-        } else spawnFloatingText(en.mesh.position.clone().add(new THREE.Vector3(0, 3.4, 0)), \`💥 -${dmg}\`, '#f87171');
+        } else spawnFloatingText(en.mesh.position.clone().add(new THREE.Vector3(0, 3.4, 0)), `💥 -${dmg}`, '#f87171');
       }
 
       function usePotion() {
         if (playerState.inCutscene || playerState.isDead || playerState.potions <= 0 || playerState.hp >= playerState.maxHp) return;
-        playerState.potions -= 1; playerState.hp = Math.min(playerState.maxHp, playerState.hp + Math.round(playerState.maxHp \* 0.55));
+        playerState.potions -= 1; playerState.hp = Math.min(playerState.maxHp, playerState.hp + Math.round(playerState.maxHp * 0.55));
         AudioEngine.playSfx('heal'); updateHUD(true);
       }
       function teleportToPlaza() { if (!playerState.inCutscene && !playerState.isDead) { playerObj.position.set(0, 1.5, 6); playerVelY = 0; AudioEngine.playSfx('shard'); } }
@@ -1369,7 +1370,7 @@
       window.addEventListener('keydown', (e) => {
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         AudioEngine.unlockOnFirstGesture();
-        const k = e.key.toLowerCase(); keys\[k\] = true;
+        const k = e.key.toLowerCase(); keys[k] = true;
         if (k === 'j') performSwordSlash();
         if (k === 'k') performAetherWave();
         if (k === ' ') triggerJump();
@@ -1378,7 +1379,7 @@
         if (k === 'r') teleportToPlaza();
         if (k === 'e' && nearestNpc) openDialogue(nearestNpc);
       });
-      window.addEventListener('keyup', (e) => { keys\[e.key.toLowerCase()\] = false; });
+      window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
       let playerVelY = 0, isGrounded = true, dashTimer = 0;
       function triggerJump() { if (!playerState.inCutscene && !playerState.isDead && isGrounded) { playerVelY = 10.5; isGrounded = false; AudioEngine.playSfx('jump'); } }
@@ -1405,8 +1406,8 @@
       canvas.addEventListener('mousedown', (e) => { isDraggingCam = true; prevMouse = { x: e.clientX, y: e.clientY }; });
       window.addEventListener('mousemove', (e) => {
         if (!isDraggingCam) return;
-        camYaw -= (e.clientX - prevMouse.x) \* 0.007;
-        camPitch = Math.max(0.18, Math.min(1.25, camPitch + (e.clientY - prevMouse.y) \* 0.006));
+        camYaw -= (e.clientX - prevMouse.x) * 0.007;
+        camPitch = Math.max(0.18, Math.min(1.25, camPitch + (e.clientY - prevMouse.y) * 0.006));
         prevMouse = { x: e.clientX, y: e.clientY };
       });
       window.addEventListener('mouseup', () => { isDraggingCam = false; });
@@ -1414,10 +1415,10 @@
       canvas.addEventListener('touchmove', (e) => {
         if (camTouchId === null) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
-          const t = e.changedTouches\[i\];
+          const t = e.changedTouches[i];
           if (t.identifier === camTouchId) {
-            camYaw -= (t.clientX - prevMouse.x) \* 0.008;
-            camPitch = Math.max(0.18, Math.min(1.25, camPitch + (t.clientY - prevMouse.y) \* 0.007));
+            camYaw -= (t.clientX - prevMouse.x) * 0.008;
+            camPitch = Math.max(0.18, Math.min(1.25, camPitch + (t.clientY - prevMouse.y) * 0.007));
             prevMouse = { x: t.clientX, y: t.clientY }; break;
           }
         }
@@ -1429,13 +1430,13 @@
       function updateJoystick(cxClient, cyClient) {
         const r = joyZone.getBoundingClientRect();
         let dx = cxClient - (r.left + r.width / 2), dy = cyClient - (r.top + r.height / 2);
-        const maxR = r.width \* 0.36, dist = Math.hypot(dx, dy);
-        if (dist > maxR) { dx = (dx / dist) \* maxR; dy = (dy / dist) \* maxR; }
-        joyKnob.style.transform = \`translate(${dx}px, ${dy}px)\`; joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+        const maxR = r.width * 0.36, dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; joyVec.x = dx / maxR; joyVec.y = dy / maxR;
       }
       function resetJoystick() { joyTouchId = null; joyKnob.style.transform = 'translate(0px,0px)'; joyVec.x = 0; joyVec.y = 0; }
       joyZone.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); AudioEngine.unlockOnFirstGesture(); const t = e.changedTouches[0]; if (t) { joyTouchId = t.identifier; updateJoystick(t.clientX, t.clientY); } }, { passive: false });
-      joyZone.addEventListener('touchmove', (e) => { if (joyTouchId === null) return; e.preventDefault(); for (let i = 0; i < e.changedTouches.length; i++) { if (e.changedTouches\[i\].identifier === joyTouchId) updateJoystick(e.changedTouches\[i\].clientX, e.changedTouches\[i\].clientY); } }, { passive: false });
+      joyZone.addEventListener('touchmove', (e) => { if (joyTouchId === null) return; e.preventDefault(); for (let i = 0; i < e.changedTouches.length; i++) { if (e.changedTouches[i].identifier === joyTouchId) updateJoystick(e.changedTouches[i].clientX, e.changedTouches[i].clientY); } }, { passive: false });
       joyZone.addEventListener('touchend', resetJoystick, { passive: false });
 
       document.getElementById('btn-time-toggle').addEventListener('click', () => { playerState.isSunset = !playerState.isSunset; applyStageVisuals(); applyLanguageUI(); });
@@ -1457,28 +1458,28 @@
       function drawMinimap() {
         mCtx.fillStyle = '#071324'; mCtx.fillRect(0, 0, 112, 112);
         const s = 0.95, cx = 56, cy = 56;
-        skyZones.forEach((z) => { mCtx.strokeStyle = z.color; mCtx.beginPath(); mCtx.arc(cx + z.x \* s, cy + z.z \* s, z.radius \* s \* 0.5, 0, 6.28); mCtx.stroke(); });
-        shardList.forEach((sh) => { if (!sh.collected) { mCtx.fillStyle = '#38bdf8'; mCtx.beginPath(); mCtx.arc(cx + sh.x \* s, cy + sh.z \* s, 2.5, 0, 6.28); mCtx.fill(); } });
-        armorPickups.forEach((ap) => { if (ap.active) { mCtx.fillStyle = '#e879f9'; mCtx.beginPath(); mCtx.arc(cx + ap.x \* s, cy + ap.z \* s, 3.4, 0, 6.28); mCtx.fill(); } });
-        enemies.forEach((en) => { if (!en.dead) { mCtx.fillStyle = en.isBoss ? '#facc15' : '#ef4444'; mCtx.beginPath(); mCtx.arc(cx + en.mesh.position.x \* s, cy + en.mesh.position.z \* s, en.isBoss ? 4 : 2.5, 0, 6.28); mCtx.fill(); } });
-        if (isAllQuestsComplete()) { mCtx.strokeStyle = '#10b981'; mCtx.setLineDash(\[3, 3\]); mCtx.beginPath(); mCtx.moveTo(cx + playerObj.position.x \* s, cy + playerObj.position.z \* s); mCtx.lineTo(cx + 38.5 \* s, cy); mCtx.stroke(); mCtx.setLineDash(\[\]); }
-        mCtx.fillStyle = '#fff'; mCtx.beginPath(); mCtx.arc(cx + playerObj.position.x \* s, cy + playerObj.position.z \* s, 3.5, 0, 6.28); mCtx.fill();
+        skyZones.forEach((z) => { mCtx.strokeStyle = z.color; mCtx.beginPath(); mCtx.arc(cx + z.x * s, cy + z.z * s, z.radius * s * 0.5, 0, 6.28); mCtx.stroke(); });
+        shardList.forEach((sh) => { if (!sh.collected) { mCtx.fillStyle = '#38bdf8'; mCtx.beginPath(); mCtx.arc(cx + sh.x * s, cy + sh.z * s, 2.5, 0, 6.28); mCtx.fill(); } });
+        armorPickups.forEach((ap) => { if (ap.active) { mCtx.fillStyle = '#e879f9'; mCtx.beginPath(); mCtx.arc(cx + ap.x * s, cy + ap.z * s, 3.4, 0, 6.28); mCtx.fill(); } });
+        enemies.forEach((en) => { if (!en.dead) { mCtx.fillStyle = en.isBoss ? '#facc15' : '#ef4444'; mCtx.beginPath(); mCtx.arc(cx + en.mesh.position.x * s, cy + en.mesh.position.z * s, en.isBoss ? 4 : 2.5, 0, 6.28); mCtx.fill(); } });
+        if (isAllQuestsComplete()) { mCtx.strokeStyle = '#10b981'; mCtx.setLineDash([3, 3]); mCtx.beginPath(); mCtx.moveTo(cx + playerObj.position.x * s, cy + playerObj.position.z * s); mCtx.lineTo(cx + 38.5 * s, cy); mCtx.stroke(); mCtx.setLineDash([]); }
+        mCtx.fillStyle = '#fff'; mCtx.beginPath(); mCtx.arc(cx + playerObj.position.x * s, cy + playerObj.position.z * s, 3.5, 0, 6.28); mCtx.fill();
       }
       function getSurfaceHeight(x, z) {
         let bestY = -Infinity;
-        for (let i = 0; i < walkableSurfaces.length; i++) { const s = walkableSurfaces\[i\]; if (x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ && s.topY > bestY) bestY = s.topY; }
+        for (let i = 0; i < walkableSurfaces.length; i++) { const s = walkableSurfaces[i]; if (x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ && s.topY > bestY) bestY = s.topY; }
         return bestY;
       }
       function resolveCharacterAndGolemCollisions() {
         const playerR = 0.68;
         if (playerState.inCutscene || playerState.isDead) return;
         for (let i = 0; i < enemies.length; i++) {
-          const en = enemies\[i\]; if (en.dead || playerObj.position.y >= (en.isBoss ? 5.2 : 3.1)) continue;
+          const en = enemies[i]; if (en.dead || playerObj.position.y >= (en.isBoss ? 5.2 : 3.1)) continue;
           const golemR = en.isBoss ? 1.72 : 1.02, minSep = playerR + golemR;
-          const dx = playerObj.position.x - en.mesh.position.x, dz = playerObj.position.z - en.mesh.position.z, dSq = dx \* dx + dz \* dz;
-          if (dSq < minSep \* minSep) {
+          const dx = playerObj.position.x - en.mesh.position.x, dz = playerObj.position.z - en.mesh.position.z, dSq = dx * dx + dz * dz;
+          if (dSq < minSep * minSep) {
             const d = Math.sqrt(dSq) || 0.001, overlap = minSep - d, nx = dx / d, nz = dz / d;
-            playerObj.position.x += nx \* overlap \* 0.8; playerObj.position.z += nz \* overlap \* 0.8;
+            playerObj.position.x += nx * overlap * 0.8; playerObj.position.z += nz * overlap * 0.8;
             resolveObstacleCollisions(playerObj.position, 0.72);
           }
         }
@@ -1488,8 +1489,8 @@
       function animate(now) {
         requestAnimationFrame(animate);
         const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
-        centerCrystal.rotation.y += dt \* 1.4; beaconCrystal.rotation.y -= dt \* 1.6;
-        beaconRing1.rotation.y += dt \* 1.2; beaconRing2.rotation.y -= dt \* 1.8;
+        centerCrystal.rotation.y += dt * 1.4; beaconCrystal.rotation.y -= dt * 1.6;
+        beaconRing1.rotation.y += dt * 1.2; beaconRing2.rotation.y -= dt * 1.8;
 
         if (playerState.activeArmor && !playerState.inCutscene && !playerState.isDead) {
           playerState.armorTimer -= dt;
@@ -1503,45 +1504,45 @@
         if (!playerState.inCutscene && !playerState.isDead) {
           const u = playerObj.userData;
           let mx = joyVec.x, mz = joyVec.y;
-          if (keys\['w'\] || keys\['arrowup'\]) mz -= 1;
-          if (keys\['s'\] || keys\['arrowdown'\]) mz += 1;
-          if (keys\['a'\] || keys\['arrowleft'\]) mx -= 1;
-          if (keys\['d'\] || keys\['arrowright'\]) mx += 1;
+          if (keys['w'] || keys['arrowup']) mz -= 1;
+          if (keys['s'] || keys['arrowdown']) mz += 1;
+          if (keys['a'] || keys['arrowleft']) mx -= 1;
+          if (keys['d'] || keys['arrowright']) mx += 1;
           const len = Math.hypot(mx, mz), isMoving = len > 0.05 && (!introFlyover.active || introFlyover.sweepTime > 1.8);
           if (isMoving) {
             if (introFlyover.active) finishStartGameFlyover();
             mx /= len; mz /= len;
             const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = Math.cos(camYaw), rz = -Math.sin(camYaw);
-            const wx = rx \* mx + fx \* -mz, wz = rz \* mx + fz \* -mz;
-            const spd = (dashTimer > 0 ? 17.5 : 8.2 \* (playerState.activeArmor ? playerState.activeArmor.speedMult : 1.0)) \* Math.min(1, len);
-            playerObj.position.x += wx \* spd \* dt; playerObj.position.z += wz \* spd \* dt;
+            const wx = rx * mx + fx * -mz, wz = rz * mx + fz * -mz;
+            const spd = (dashTimer > 0 ? 17.5 : 8.2 * (playerState.activeArmor ? playerState.activeArmor.speedMult : 1.0)) * Math.min(1, len);
+            playerObj.position.x += wx * spd * dt; playerObj.position.z += wz * spd * dt;
             resolveObstacleCollisions(playerObj.position, 0.72); resolveCharacterAndGolemCollisions();
             playerObj.rotation.y = Math.atan2(wx, wz);
-            walkCycle += dt \* (dashTimer > 0 ? 16 : 10.5);
+            walkCycle += dt * (dashTimer > 0 ? 16 : 10.5);
             const stride = Math.sin(walkCycle);
-            u.legL.rotation.x = stride \* 0.65; u.legR.rotation.x = -stride \* 0.65; u.armL.rotation.x = -stride \* 0.52;
-            if (attackAnimTimer <= 0) { u.torso.rotation.y = stride \* 0.08; u.armR.rotation.x = -0.24 + stride \* 0.44; }
+            u.legL.rotation.x = stride * 0.65; u.legR.rotation.x = -stride * 0.65; u.armL.rotation.x = -stride * 0.52;
+            if (attackAnimTimer <= 0) { u.torso.rotation.y = stride * 0.08; u.armR.rotation.x = -0.24 + stride * 0.44; }
           } else {
-            u.legL.rotation.x \*= 0.82; u.legR.rotation.x \*= 0.82;
-            if (attackAnimTimer <= 0) { u.torso.rotation.y \*= 0.82; u.armR.rotation.x += (-0.26 - u.armR.rotation.x) \* 0.18; }
+            u.legL.rotation.x *= 0.82; u.legR.rotation.x *= 0.82;
+            if (attackAnimTimer <= 0) { u.torso.rotation.y *= 0.82; u.armR.rotation.x += (-0.26 - u.armR.rotation.x) * 0.18; }
           }
           if (dashTimer > 0) dashTimer -= dt;
-          if ((isHoldingAttackBtn || keys\['j'\]) && attackAnimTimer <= 0.04) performSwordSlash();
+          if ((isHoldingAttackBtn || keys['j']) && attackAnimTimer <= 0.04) performSwordSlash();
           if (attackAnimTimer > 0) {
             attackAnimTimer = Math.max(0, attackAnimTimer - dt);
-            const p = 1 - (attackAnimTimer / attackAnimDuration), swingArc = Math.sin(p \* Math.PI);
-            u.armR.rotation.x = slashComboStep === 0 ? (-1.65 + p \* 2.15) : (0.35 - p \* 1.95);
-            swordSlashMesh.rotation.z = p \* Math.PI \* (slashComboStep === 0 ? 1.5 : -1.5);
-            swordSlashMesh.material.opacity = Math.max(0, swingArc \* 0.88);
+            const p = 1 - (attackAnimTimer / attackAnimDuration), swingArc = Math.sin(p * Math.PI);
+            u.armR.rotation.x = slashComboStep === 0 ? (-1.65 + p * 2.15) : (0.35 - p * 1.95);
+            swordSlashMesh.rotation.z = p * Math.PI * (slashComboStep === 0 ? 1.5 : -1.5);
+            swordSlashMesh.material.opacity = Math.max(0, swingArc * 0.88);
           }
           const sy = getSurfaceHeight(playerObj.position.x, playerObj.position.z);
-          playerVelY -= 24 \* dt; playerObj.position.y += playerVelY \* dt;
+          playerVelY -= 24 * dt; playerObj.position.y += playerVelY * dt;
           if (sy > -10 && playerObj.position.y <= sy && playerObj.position.y >= sy - 2.2) {
-            playerObj.position.y = sy; playerVelY = 0; isGrounded = true; playerState.\_isFallingAbyss = false; playerObj.rotation.z = 0;
+            playerObj.position.y = sy; playerVelY = 0; isGrounded = true; playerState._isFallingAbyss = false; playerObj.rotation.z = 0;
           } else isGrounded = false;
           if (sy < -10 && playerObj.position.y < -1.6) {
-            if (!playerState.\_isFallingAbyss) { playerState.\_isFallingAbyss = true; AudioEngine.playSfx('fall_whistle'); }
-            playerObj.rotation.y += dt \* 15; playerObj.rotation.z = Math.sin(now \* 0.035) \* 0.65;
+            if (!playerState._isFallingAbyss) { playerState._isFallingAbyss = true; AudioEngine.playSfx('fall_whistle'); }
+            playerObj.rotation.y += dt * 15; playerObj.rotation.z = Math.sin(now * 0.035) * 0.65;
           }
           if (playerObj.position.y < -20) triggerPlayerDeath('ก้าวพลาดตกจากขอบเกาะลอยฟ้า!', 'Slipped off the sky island!', '从浮空岛滑落！', true);
         }
@@ -1550,7 +1551,7 @@
         updateCurrentZoneBanner();
         if (isAllQuestsComplete() && !playerState.inCutscene) {
           const nowAtDock = isPlayerAtAirshipDock();
-          if (playerState.\_wasAtDock !== nowAtDock) { playerState.\_wasAtDock = nowAtDock; updateHUD(false); }
+          if (playerState._wasAtDock !== nowAtDock) { playerState._wasAtDock = nowAtDock; updateHUD(false); }
         }
         nearestNpc = null; let minD = 3.8;
         npcs.forEach((n) => {
@@ -1559,11 +1560,11 @@
         });
         if (nearestNpc && !activeNpc && !playerState.inCutscene) {
           interactPrompt.style.display = 'block';
-          interactPrompt.textContent = tr(\`กด \[E\] หรือแตะ: ${nearestNpc.nameTh}\`, \`Press \[E\] or Tap: ${nearestNpc.nameEn}\`, \`按 \[E\] 或点击：${nearestNpc.nameZh}\`);
+          interactPrompt.textContent = tr(`กด [E] หรือแตะ: ${nearestNpc.nameTh}`, `Press [E] or Tap: ${nearestNpc.nameEn}`, `按 [E] 或点击：${nearestNpc.nameZh}`);
         } else interactPrompt.style.display = 'none';
 
         shardList.forEach((s) => {
-          if (s.collected) return; s.mesh.rotation.y += dt \* 2.4;
+          if (s.collected) return; s.mesh.rotation.y += dt * 2.4;
           if (Math.hypot(px - s.x, pz - s.z) < 2.0) {
             s.collected = true; s.mesh.visible = false; playerState.shards += 1; playerState.gold += 25; AudioEngine.playSfx('shard');
             if (playerState.shards >= playerState.totalShards) playerState.quests.collectedShards = true;
@@ -1571,7 +1572,7 @@
           }
         });
         armorPickups.forEach((ap) => {
-          if (!ap.active) return; ap.mesh.rotation.y += dt \* 2.2;
+          if (!ap.active) return; ap.mesh.rotation.y += dt * 2.2;
           if (Math.hypot(px - ap.x, pz - ap.z) < 2.15) { ap.active = false; ap.mesh.visible = false; equipTemporaryArmorSkin(ap.skin); }
         });
 
@@ -1587,56 +1588,56 @@
             return;
           }
           if (en.hitFlashTimer > 0) { en.hitFlashTimer -= dt; if (en.hitFlashTimer <= 0 && u && u.bodyMat) { u.bodyMat.color.setHex(en.origBodyCol || 0x475569); u.bodyMat.emissiveIntensity = 0; } }
-          en.mesh.rotation.x \*= 0.82;
+          en.mesh.rotation.x *= 0.82;
           if (playerState.inCutscene || playerState.isDead) return;
           const dist = Math.hypot(px - en.mesh.position.x, pz - en.mesh.position.z);
           if (dist < (en.isBoss ? 16.5 : 11.5) && dist > en.hitRadius - 0.35) {
             const dx = px - en.mesh.position.x, dz = pz - en.mesh.position.z, dLen = Math.hypot(dx, dz) || 1;
-            en.mesh.position.x += (dx / dLen) \* en.speed \* dt; en.mesh.position.z += (dz / dLen) \* en.speed \* dt;
+            en.mesh.position.x += (dx / dLen) * en.speed * dt; en.mesh.position.z += (dz / dLen) * en.speed * dt;
             resolveObstacleCollisions(en.mesh.position, en.isBoss ? 1.25 : 0.85); en.mesh.rotation.y = Math.atan2(dx, dz);
           }
           if (en.attackCooldown > 0) en.attackCooldown -= dt;
           if (dist <= en.hitRadius && en.attackCooldown <= 0) {
             en.attackCooldown = 1.35;
-            const dmg = Math.max(4, en.atk - Math.floor(getEffectiveDef() \* 0.45));
+            const dmg = Math.max(4, en.atk - Math.floor(getEffectiveDef() * 0.45));
             playerState.hp = Math.max(0, playerState.hp - dmg); AudioEngine.playSfx('hit');
-            spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 2.8, 0)), \`💥 -${dmg} HP\`, '#ef4444');
+            spawnFloatingText(playerObj.position.clone().add(new THREE.Vector3(0, 2.8, 0)), `💥 -${dmg} HP`, '#ef4444');
             if (playerState.hp <= 0) triggerPlayerDeath('พ่ายแพ้ในการต่อสู้กับโกเลม!', 'Defeated by Golems!', '在战斗中落败！', false);
             else updateHUD(false);
           }
         });
 
         for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles\[i\]; p.userData.life -= dt;
+          const p = particles[i]; p.userData.life -= dt;
           if (p.userData.life <= 0) { scene.remove(p); particles.splice(i, 1); continue; }
-          p.userData.vy -= 15 \* dt; p.position.x += p.userData.vx \* dt; p.position.y += p.userData.vy \* dt; p.position.z += p.userData.vz \* dt;
+          p.userData.vy -= 15 * dt; p.position.x += p.userData.vx * dt; p.position.y += p.userData.vy * dt; p.position.z += p.userData.vz * dt;
         }
         for (let i = shockwaves.length - 1; i >= 0; i--) {
-          const sw = shockwaves\[i\]; sw.userData.age += dt; const prog = sw.userData.age / sw.userData.duration;
+          const sw = shockwaves[i]; sw.userData.age += dt; const prog = sw.userData.age / sw.userData.duration;
           if (prog >= 1) { scene.remove(sw); sw.material.dispose(); shockwaves.splice(i, 1); continue; }
-          const curScale = 1 + (sw.userData.maxScale - 1) \* prog; sw.scale.set(curScale, curScale, 1); sw.material.opacity = Math.max(0, (1 - prog) \* 0.88);
+          const curScale = 1 + (sw.userData.maxScale - 1) * prog; sw.scale.set(curScale, curScale, 1); sw.material.opacity = Math.max(0, (1 - prog) * 0.88);
         }
 
         syncKnightEyeVisibility();
         if (introFlyover.active) {
           if (introFlyover.startingSweep) {
             introFlyover.sweepTime += dt;
-            const prog = Math.min(1, introFlyover.sweepTime / introFlyover.sweepDuration), ang = prog \* Math.PI \* 2, r = 54 \* (1 - prog \* 0.7) + 16 \* (prog \* 0.7);
-            camera.position.set(Math.sin(ang) \* r, 28 \* (1 - prog) + 8 \* prog, Math.cos(ang) \* r);
-            camera.lookAt(0, 2.5, playerObj.position.z \* prog);
+            const prog = Math.min(1, introFlyover.sweepTime / introFlyover.sweepDuration), ang = prog * Math.PI * 2, r = 54 * (1 - prog * 0.7) + 16 * (prog * 0.7);
+            camera.position.set(Math.sin(ang) * r, 28 * (1 - prog) + 8 * prog, Math.cos(ang) * r);
+            camera.lookAt(0, 2.5, playerObj.position.z * prog);
             if (prog >= 1) finishStartGameFlyover();
           } else {
-            introFlyover.angle += dt \* 0.28;
-            camera.position.set(Math.sin(introFlyover.angle) \* 54, 24, Math.cos(introFlyover.angle) \* 54);
+            introFlyover.angle += dt * 0.28;
+            camera.position.set(Math.sin(introFlyover.angle) * 54, 24, Math.cos(introFlyover.angle) * 54);
             camera.lookAt(0, 3, -6);
           }
         } else {
-          camera.position.lerp(new THREE.Vector3(px + Math.sin(camYaw) \* Math.cos(camPitch) \* camDist, playerObj.position.y + Math.sin(camPitch) \* camDist + 2.0, pz + Math.cos(camYaw) \* Math.cos(camPitch) \* camDist), 0.18);
+          camera.position.lerp(new THREE.Vector3(px + Math.sin(camYaw) * Math.cos(camPitch) * camDist, playerObj.position.y + Math.sin(camPitch) * camDist + 2.0, pz + Math.cos(camYaw) * Math.cos(camPitch) * camDist), 0.18);
           camera.lookAt(px, playerObj.position.y + 1.8, pz);
           if (screenShakeTimer > 0) {
             screenShakeTimer = Math.max(0, screenShakeTimer - dt);
-            const shakeMag = screenShakeIntensity \* (screenShakeTimer / 0.22);
-            camera.position.x += (Math.random() - 0.5) \* shakeMag; camera.position.y += (Math.random() - 0.5) \* shakeMag;
+            const shakeMag = screenShakeIntensity * (screenShakeTimer / 0.22);
+            camera.position.x += (Math.random() - 0.5) * shakeMag; camera.position.y += (Math.random() - 0.5) * shakeMag;
           }
         }
         drawMinimap();
@@ -1654,3 +1655,4 @@
   </script>
 </body>
 </html>
+```
