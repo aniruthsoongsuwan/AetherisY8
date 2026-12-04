@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Aetheris: Voxel Sky City RPG - Y8 Edition</title>
+
+  <!-- Three.js 3D Engine จาก CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Y8 Minimal SDK (Async) -->
+  <script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0; overflow: hidden; width: 100%; height: 100%;
+      background-color: #0b0f19; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+    #game-canvas { width: 100%; height: 100%; display: block; }
+
+    /* UI แถบพลังชีวิตและคะแนน */
+    #ui-container {
+      position: absolute; top: 16px; left: 16px; z-index: 10;
+      color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+    .hud-title { font-size: 20px; font-weight: 800; color: #38bdf8; margin: 0 0 8px 0; letter-spacing: 1px; }
+    .bar-container {
+      width: 240px; height: 18px; background: rgba(15, 23, 42, 0.8);
+      border: 2px solid #334155; border-radius: 9px; overflow: hidden; margin-bottom: 6px;
+    }
+    #hp-fill {
+      width: 100%; height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.2s ease;
+    }
+    .stat-text { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+
+    /* UI คำแนะนำปุ่มบังคับ */
+    #controls-guide {
+      position: absolute; bottom: 16px; left: 16px; z-index: 10;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid #334155;
+      padding: 10px 14px; border-radius: 8px; color: #94a3b8; font-size: 12px;
+      pointer-events: none;
+    }
+    #controls-guide b { color: #f8fafc; }
+
+    /* UI บอสโกเลม */
+    #boss-hud {
+      display: none; position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      text-align: center; z-index: 10; width: 360px; pointer-events: none;
+    }
+    #boss-name { font-size: 16px; font-weight: 800; color: #f97316; margin-bottom: 4px; }
+    #boss-bar-bg {
+      width: 100%; height: 14px; background: rgba(15, 23, 42, 0.8);
+      border: 2px solid #7c2d12; border-radius: 7px; overflow: hidden;
+    }
+    #boss-hp-fill { width: 100%; height: 100%; background: #ea580c; transition: width 0.2s ease; }
+
+    /* หน้าต่างชุบชีวิตด้วย Rewarded Ad */
+    #revive-modal {
+      display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.95); border: 2px solid #38bdf8;
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.5); border-radius: 12px;
+      padding: 24px 32px; text-align: center; color: #ffffff; z-index: 1000;
+    }
+    #revive-modal h2 { margin: 0 0 10px 0; color: #f87171; font-size: 24px; }
+    #revive-modal p { margin: 0 0 20px 0; font-size: 14px; color: #cbd5e1; }
+    .modal-btn {
+      cursor: pointer; border: none; border-radius: 8px; padding: 10px 18px;
+      font-size: 14px; font-weight: bold; margin: 0 6px; transition: transform 0.2s;
+    }
+    .btn-ad { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+    .btn-ad:hover { transform: scale(1.05); }
+    .btn-cancel { background: #475569; color: #e2e8f0; }
+    .btn-cancel:hover { background: #64748b; }
+  </style>
+</head>
+<body>
+
+  <!-- ตัวแคนวาส 3D -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- หน้าจอ HUD แสดงค่าพลัง -->
+  <div id="ui-container">
+    <div class="hud-title">AETHERIS : SKY RPG</div>
+    <div class="bar-container"><div id="hp-fill"></div></div>
+    <div class="stat-text" id="stat-display">HP: 100 / 100 | Score: 0</div>
+  </div>
+
+  <!-- บาร์พลังบอส -->
+  <div id="boss-hud">
+    <div id="boss-name">ANCIENT STONE GOLEM</div>
+    <div id="boss-bar-bg"><div id="boss-hp-fill"></div></div>
+  </div>
+
+  <!-- คำแนะนำปุ่มกด -->
+  <div id="controls-guide">
+    <b>[W A S D]</b> เดิน | <b>[SPACE]</b> กระโดด | <b>[J / คลิก]</b> ฟันดาบ | <b>[K]</b> สกิลหมุนดาบ
+  </div>
+
+  <!-- ป๊อปอัปชุบชีวิตด้วย Rewarded Ad ของ Y8 -->
+  <div id="revive-modal">
+    <h2>YOU FELL IN BATTLE!</h2>
+    <p>Watch a short Y8 sponsor video to instantly revive with 100% Full Health?</p>
+    <button class="modal-btn btn-ad" id="btn-watch-ad">🎬 WATCH AD & REVIVE</button>
+    <button class="modal-btn btn-cancel" id="btn-give-up">RESTART</button>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. ระบบ Y8 MINIMAL SDK & REWARDED ADS ENGINE
+       ============================================================ */
+    let y8Sdk = null;
+    let isY8Ready = false;
+
+    window.addEventListener("y8sdk.ready", function () {
+      try {
+        y8Sdk = y8.sdk();
+        const appConfig = { appId: '6b1214a62897995b89f7bbaf', autoLogin: true };
+        const adConfig = {
+          gameId: '297569',
+          preloadAdBreaks: 'on',
+          sound: 'on',
+          onReady: () => { console.log("[Y8 SDK] Ads Ready!"); }
+        };
+        y8Sdk.init(appConfig, adConfig);
+        isY8Ready = true;
+      } catch (e) {
+        console.warn("[Y8 SDK] Init error:", e);
+      }
+    }, { once: true });
+
+    if (window.y8 && window.y8.emitReadyEvent) {
+      window.y8.emitReadyEvent();
+    }
+
+    function requestY8ReviveAd() {
+      if (!isY8Ready || !y8Sdk) {
+        // หากทดสอบในเครื่องและ SDK ยังไม่พร้อม ให้ชุบชีวิตฟรีเป็น Fallback ป้องกันเกมค้าง
+        reviveHero();
+        return;
+      }
+
+      y8Sdk.showAd({
+        type: "reward",
+        name: "revive-hero",
+        beforeAd: () => { /* พักเกมขณะเล่นโฆษณา */ },
+        afterAd: () => { /* เปิดเกมต่อ */ },
+        beforeReward: (showAdFn) => showAdFn(),
+        adViewed: () => {
+          console.log("[Y8 Ads] Reward Confirmed! Player Revived.");
+          reviveHero();
+        },
+        adDismissed: () => {
+          alert("Ad skipped! Revive cancelled.");
+        },
+        adBreakDone: () => {}
+      }).catch((err) => {
+        console.error("[Y8 Ads] Error:", err);
+        reviveHero();
+      });
+    }
+
+    /* ============================================================
+       2. ระบบเสียงสังเคราะห์ในตัวเกม (WEB AUDIO SYNTH)
+       ============================================================ */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSfx(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'slash') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.start(now); osc.stop(now + 0.15);
+      } else if (type === 'hit') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+      } else if (type === 'jump') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(400, now + 0.18);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.start(now); osc.stop(now + 0.18);
+      }
+    }
+
+    /* ============================================================
+       3. ระบบโลก 3D THREE.JS (VOXEL SKY CITY WORLD)
+       ============================================================ */
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x38bdf8); // ท้องฟ้าสีคราม
+    scene.fog = new THREE.FogExp2(0x38bdf8, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+    // แสงสว่างในฉาก
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444455, 0.7);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffaed, 0.9);
+    dirLight.position.set(40, 70, 30);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    scene.add(dirLight);
+
+    // สร้างเกาะลอยฟ้าสไตล์ Voxel (Procedural Floating Island)
+    const islandGroup = new THREE.Group();
+    scene.add(islandGroup);
+
+    const voxelGeo = new THREE.BoxGeometry(2, 2, 2);
+    const grassMat = new THREE.MeshLambertMaterial({ color: 0x4ade80 });
+    const dirtMat  = new THREE.MeshLambertMaterial({ color: 0x78350f });
+    const stoneMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
+
+    for (let x = -15; x <= 15; x++) {
+      for (let z = -15; z <= 15; z++) {
+        const dist = Math.sqrt(x * x + z * z);
+        if (dist <= 14) {
+          const topBlock = new THREE.Mesh(voxelGeo, grassMat);
+          topBlock.position.set(x * 2, 0, z * 2);
+          topBlock.receiveShadow = true;
+          islandGroup.add(topBlock);
+
+          const depth = Math.floor((14 - dist) * 0.8) + 1;
+          for (let y = 1; y <= depth; y++) {
+            const underBlock = new THREE.Mesh(voxelGeo, y === 1 ? dirtMat : stoneMat);
+            underBlock.position.set(x * 2, -y * 2, z * 2);
+            underBlock.receiveShadow = true;
+            islandGroup.add(underBlock);
+          }
+        }
+      }
+    }
+
+    // เมฆลอยรอบเกาะ
+    const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+    for (let c = 0; c < 12; c++) {
+      const cloud = new THREE.Mesh(new THREE.BoxGeometry(10 + Math.random() * 8, 3, 6 + Math.random() * 6), cloudMat);
+      cloud.position.set((Math.random() - 0.5) * 120, -10 - Math.random() * 15, (Math.random() - 0.5) * 120);
+      scene.add(cloud);
+    }
+
+    /* ============================================================
+       4. ตัวละครอัศวิน (VOXEL HERO KNIGHT)
+       ============================================================ */
+    const hero = new THREE.Group();
+    scene.add(hero);
+    hero.position.set(0, 1.2, 8);
+
+    // ลำตัวและเกราะ
+    const bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, 0.8), new THREE.MeshLambertMaterial({ color: 0x2563eb }));
+    bodyMesh.position.y = 1.1;
+    bodyMesh.castShadow = true;
+    hero.add(bodyMesh);
+
+    // หัวและหมวกเกราะ
+    const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+    headMesh.position.y = 2.25;
+    headMesh.castShadow = true;
+    hero.add(headMesh);
+
+    // ดาบคริสตัล
+    const sword = new THREE.Group();
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.8, 0.3), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
+    blade.position.y = 0.9;
+    sword.add(blade);
+    sword.position.set(0.8, 1.2, 0.2);
+    hero.add(sword);
+
+    /* ============================================================
+       5. บอสโกเลมและมอนสเตอร์ (ANCIENT STONE GOLEM)
+       ============================================================ */
+    const golem = new THREE.Group();
+    scene.add(golem);
+    golem.position.set(0, 1.5, -12);
+
+    const golemTorso = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.5, 2.2), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+    golemTorso.position.y = 2.5;
+    golemTorso.castShadow = true;
+    golem.add(golemTorso);
+
+    const golemHead = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.6), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+    golemHead.position.y = 4.8;
+    golemHead.castShadow = true;
+    golem.add(golemHead);
+
+    // ตาเรืองแสง
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.2), eyeMat);
+    eyeL.position.set(-0.4, 4.8, 0.85);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.4;
+    golem.add(eyeL); golem.add(eyeR);
+
+    /* ============================================================
+       6. สถานะตัวละครและการต่อสู้ (GAMEPLAY LOGIC)
+       ============================================================ */
+    let playerHp = 100;
+    const maxPlayerHp = 100;
+    let golemHp = 150;
+    const maxGolemHp = 150;
+    let score = 0;
+    let isDead = false;
+    let isAttacking = false;
+    let attackTimer = 0;
+
+    const keys = {};
+    window.addEventListener('keydown', (e) => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === ' ' && hero.position.y <= 1.25) {
+        heroVelocityY = 0.28;
+        playSfx('jump');
+      }
+      if ((e.key.toLowerCase() === 'j' || e.code === 'KeyJ') && !isAttacking) {
+        triggerAttack();
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('mousedown', () => { if (!isAttacking) triggerAttack(); });
+
+    let heroVelocityY = 0;
+
+    function triggerAttack() {
+      isAttacking = true;
+      attackTimer = 0.25;
+      playSfx('slash');
+
+      // ตรวจสอบระยะฟันบอสโกเลม
+      const distToGolem = hero.position.distanceTo(golem.position);
+      if (distToGolem < 5.5 && golemHp > 0) {
+        golemHp = Math.max(0, golemHp - 18);
+        playSfx('hit');
+        score += 50;
+        updateUI();
+
+        // บอสเด้งถอยหลังเล็กน้อย
+        golem.position.z -= 0.6;
+        if (golemHp <= 0) {
+          score += 500;
+          document.getElementById('boss-hud').style.display = 'none';
+          alert("VICTORY! The Ancient Stone Golem has been vanquished!");
+        }
+      }
+    }
+
+    function updateUI() {
+      document.getElementById('hp-fill').style.width = (playerHp / maxPlayerHp * 100) + '%';
+      document.getElementById('stat-display').innerText = `HP: ${playerHp} / ${maxPlayerHp} | Score: ${score}`;
+
+      if (golemHp > 0) {
+        document.getElementById('boss-hud').style.display = 'block';
+        document.getElementById('boss-hp-fill').style.width = (golemHp / maxGolemHp * 100) + '%';
+      }
+    }
+
+    function reviveHero() {
+      playerHp = 100;
+      isDead = false;
+      hero.position.set(0, 1.2, 8);
+      document.getElementById('revive-modal').style.display = 'none';
+      updateUI();
+    }
+
+    document.getElementById('btn-watch-ad').addEventListener('click', () => { requestY8ReviveAd(); });
+    document.getElementById('btn-give-up').addEventListener('click', () => {
+      reviveHero();
+      golemHp = maxGolemHp;
+      score = 0;
+      updateUI();
+    });
+
+    /* ============================================================
+       7. ลูปการเคลื่อนไหวและเรนเดอร์ (GAME LOOP)
+       ============================================================ */
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+
+      if (!isDead) {
+        // เดิน
+        const moveSpeed = 8 * delta;
+        if (keys['w'] || keys['arrowup'])    hero.position.z -= moveSpeed;
+        if (keys['s'] || keys['arrowdown'])  hero.position.z += moveSpeed;
+        if (keys['a'] || keys['arrowleft'])   hero.position.x -= moveSpeed;
+        if (keys['d'] || keys['arrowright'])  hero.position.x += moveSpeed;
+
+        // ฟิสิกส์กระโดด
+        hero.position.y += heroVelocityY;
+        if (hero.position.y > 1.2) {
+          heroVelocityY -= 0.9 * delta;
+        } else {
+          hero.position.y = 1.2;
+          heroVelocityY = 0;
+        }
+
+        // ตกขอบเกาะ
+        if (hero.position.length() > 28) {
+          playerHp = 0;
+        }
+
+        // แอนิเมชันดาบแกว่งฟัน
+        if (isAttacking) {
+          attackTimer -= delta;
+          sword.rotation.x = Math.sin(attackTimer * 15) * 1.5;
+          if (attackTimer <= 0) {
+            isAttacking = false;
+            sword.rotation.x = 0;
+          }
+        }
+
+        // AI บอสโกเลมเดินตามอัศวิน
+        if (golemHp > 0) {
+          const dir = new THREE.Vector3().subVectors(hero.position, golem.position).normalize();
+          golem.position.x += dir.x * 2.2 * delta;
+          golem.position.z += dir.z * 2.2 * delta;
+
+          // บอสโจมตีเมื่อแตะตัว
+          if (hero.position.distanceTo(golem.position) < 2.8) {
+            playerHp = Math.max(0, playerHp - Math.floor(25 * delta));
+            updateUI();
+          }
+        }
+
+        // เช็กสถานะพ่ายแพ้
+        if (playerHp <= 0) {
+          isDead = true;
+          document.getElementById('revive-modal').style.display = 'block';
+        }
+      }
+
+      // กล้องไล่ตามหลังตัวละครแบบ Isometric Action Camera
+      camera.position.set(hero.position.x, hero.position.y + 12, hero.position.z + 16);
+      camera.lookAt(hero.position.x, hero.position.y + 1.5, hero.position.z);
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    updateUI();
+    animate();
+  </script>
+</body>
+</html>
